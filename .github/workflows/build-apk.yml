@@ -29,9 +29,8 @@ jobs:
           echo '{"name":"fiberhelp","version":"1.0.0","private":true}' > package.json
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 --legacy-peer-deps
 
-      - name: 5. Crear proyecto Android e inyectar permisos e icono
+      - name: 5. Crear proyecto Android y asegurar archivos web
         run: |
-          mkdir -p www
           npx cap add android
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); open(p,"w").write(s.replace("<application","<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application"))'
           if [ -f "assets/icon.png" ]; then
@@ -39,6 +38,9 @@ jobs:
             npx capacitor-assets generate --android || true
           fi
           npx cap sync android
+          mkdir -p android/app/src/main/assets/public
+          cp -r www/* android/app/src/main/assets/public/
+          ls -lh android/app/src/main/assets/public/
 
       - name: 6. Compilar APK con Gradle
         run: |
