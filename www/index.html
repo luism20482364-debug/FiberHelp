@@ -4,38 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FiberHelp - Suite Integral de Fibra Óptica</title>
-
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://cloudflare.com"></script>
-
   <style>
-    :root {
-      --bg: #070d19;
-      --card: #0f172a;
-      --card-inner: #162033;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #06b6d4;
-      --orange: #f97316;
-      --emerald: #10b981;
-      --violet: #8b5cf6;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; background: var(--bg); color: var(--text);
-      padding-bottom: 35px;
+      margin: 0; background: #070d19; color: #f8fafc;
+      padding-bottom: 40px;
     }
     .view-screen { display: none; }
     .view-screen.active { display: block; }
 
     .topbar {
-      background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      background: #020617; padding: 12px 14px; border-bottom: 1px solid #1e293b;
       display: flex; align-items: center; justify-content: space-between;
       position: sticky; top: 0; z-index: 1000;
     }
@@ -51,52 +30,56 @@
 
     .container { max-width: 680px; margin: auto; padding: 14px; }
 
-    .home-header { text-align: center; padding: 22px 14px 10px; }
+    .home-header { text-align: center; padding: 20px 14px 8px; }
+    .logo-box {
+      width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 20px;
+      background: linear-gradient(135deg, #e2edf8, #bdd5ec);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
+    }
     .gps-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4);
-      color: var(--emerald); padding: 4px 12px; border-radius: 20px;
-      font-size: 0.76rem; font-weight: 700; margin-top: 8px;
+      display: inline-block; background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981; color: #10b981; padding: 4px 12px;
+      border-radius: 20px; font-size: 0.76rem; font-weight: 700; margin-top: 6px;
     }
     .hub-title {
       text-align: center; font-size: 1.05rem; font-weight: 700; margin: 14px 0; color: #e2e8f0;
     }
     .mission-card {
-      background: var(--card); border-radius: 14px; padding: 16px;
-      margin-bottom: 13px; display: flex; align-items: center; gap: 14px;
-      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      background: #0f172a; border-radius: 14px; padding: 15px;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
+      cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     }
     .mission-icon {
-      width: 50px; height: 50px; border-radius: 12px;
+      width: 48px; height: 48px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.5rem; flex-shrink: 0;
+      font-size: 1.45rem; flex-shrink: 0;
     }
-    .mission-card h3 { margin: 0 0 4px; font-size: 1rem; color: #fff; }
-    .mission-card p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+    .mission-card h3 { margin: 0 0 4px; font-size: 0.98rem; color: #fff; }
+    .mission-card p { margin: 0; font-size: 0.77rem; color: #94a3b8; line-height: 1.35; }
 
-    .m-install { border: 1.5px solid var(--cyan); background: linear-gradient(145deg, #0f172a, #082f49); }
-    .m-install .mission-icon { background: rgba(6, 182, 212, 0.2); color: var(--cyan); }
+    .m-install { border: 1.5px solid #06b6d4; background: linear-gradient(145deg, #0f172a, #082f49); }
+    .m-install .mission-icon { background: rgba(6, 182, 212, 0.2); }
 
-    .m-faults { border: 1.5px solid var(--orange); background: linear-gradient(145deg, #0f172a, #431407); }
-    .m-faults .mission-icon { background: rgba(249, 115, 22, 0.2); color: var(--orange); }
+    .m-faults { border: 1.5px solid #f97316; background: linear-gradient(145deg, #0f172a, #431407); }
+    .m-faults .mission-icon { background: rgba(249, 115, 22, 0.2); }
 
-    .m-kmz { border: 1.5px solid var(--emerald); background: linear-gradient(145deg, #0f172a, #064e3b); }
-    .m-kmz .mission-icon { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+    .m-kmz { border: 1.5px solid #10b981; background: linear-gradient(145deg, #0f172a, #064e3b); }
+    .m-kmz .mission-icon { background: rgba(16, 185, 129, 0.2); }
 
-    .m-eng { border: 1.5px solid var(--violet); background: linear-gradient(145deg, #0f172a, #2e1065); }
-    .m-eng .mission-icon { background: rgba(139, 92, 246, 0.2); color: var(--violet); }
+    .m-eng { border: 1.5px solid #8b5cf6; background: linear-gradient(145deg, #0f172a, #2e1065); }
+    .m-eng .mission-icon { background: rgba(139, 92, 246, 0.2); }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
+      background: #0f172a; border: 1px solid #1e293b;
       border-radius: 13px; padding: 15px; margin-bottom: 14px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
     }
-    .card h3 { margin: 0 0 11px; font-size: 0.96rem; display: flex; align-items: center; gap: 7px; }
-    label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea {
+    .card h3 { margin: 0 0 11px; font-size: 0.96rem; }
+    label { display: block; font-size: 0.77rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    input, select {
       width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid #334155; background: var(--card-inner);
-      color: var(--text); font-size: 0.9rem; margin-bottom: 10px;
+      border: 1px solid #334155; background: #162033;
+      color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -106,17 +89,17 @@
       font-weight: 700; font-size: 0.86rem; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-cyan { background: var(--cyan); color: #020617; }
-    .btn-emerald { background: var(--emerald); color: #020617; }
-    .btn-orange { background: var(--orange); color: #fff; }
-    .btn-violet { background: var(--violet); color: #fff; }
-    .btn-amber { background: var(--amber); color: #020617; }
+    .btn-cyan { background: #06b6d4; color: #020617; }
+    .btn-emerald { background: #10b981; color: #020617; }
+    .btn-orange { background: #f97316; color: #fff; }
+    .btn-violet { background: #8b5cf6; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #020617; }
     .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
     .btn-whatsapp { background: #25D366; color: #020617; }
-    .btn-rose { background: var(--rose); color: #fff; width: auto; padding: 5px 10px; font-size: 0.75rem; }
+    .btn-rose { background: #f43f5e; color: #fff; width: auto; padding: 5px 10px; font-size: 0.75rem; }
 
     .result-box {
-      background: var(--card-inner); border-left: 4px solid var(--cyan);
+      background: #162033; border-left: 4px solid #06b6d4;
       padding: 11px; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; margin-top: 6px;
     }
     .pill-status {
@@ -126,25 +109,25 @@
 
     .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; }
     .photo-slot {
-      background: var(--card-inner); border: 1px solid #334155;
+      background: #162033; border: 1px solid #334155;
       border-radius: 9px; padding: 7px; text-align: center; position: relative;
     }
     .photo-slot img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 5px; }
     .photo-empty {
       height: 90px; background: #090f1d; border-radius: 6px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: var(--muted); font-size: 0.74rem; margin-bottom: 5px; cursor: pointer;
+      color: #94a3b8; font-size: 0.74rem; margin-bottom: 5px; cursor: pointer;
     }
     .del-photo {
-      position: absolute; top: 4px; right: 4px; background: var(--rose);
+      position: absolute; top: 4px; right: 4px; background: #f43f5e;
       color: #fff; border: none; border-radius: 50%; width: 21px; height: 21px; font-weight: bold; cursor: pointer;
     }
 
     .check-item {
-      display: flex; align-items: center; gap: 9px; background: var(--card-inner);
+      display: flex; align-items: center; gap: 9px; background: #162033;
       padding: 9px 11px; border-radius: 8px; margin-bottom: 7px; font-size: 0.84rem;
     }
-    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--emerald); }
+    .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #10b981; }
 
     .tia-palette {
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
@@ -156,16 +139,16 @@
     .tia-btn.selected { border-color: #fff; transform: scale(1.06); }
 
     #kmzMap {
-      height: 310px; width: 100%; border-radius: 10px; border: 1px solid #334155;
-      margin-bottom: 10px; z-index: 1; background: #0f172a;
+      height: 300px; width: 100%; border-radius: 10px; border: 1px solid #334155;
+      margin-bottom: 10px; z-index: 1; background: #162033;
     }
 
     table.std-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
     table.std-table th, table.std-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
-    table.std-table th { background: #1e293b; color: var(--cyan); }
+    table.std-table th { background: #1e293b; color: #06b6d4; }
 
     .log-item {
-      background: var(--card-inner); border: 1px solid #334155;
+      background: #162033; border: 1px solid #334155;
       border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; line-height: 1.45;
     }
   </style>
@@ -174,32 +157,74 @@
 
 <input type="file" id="globalCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoCaptured(event)" />
 
-<section id="view-home" class="view-screen active">
+<!-- PANTALLA PRINCIPAL -->
+<div id="view-home" class="view-screen active">
   <div class="home-header">
-    <svg width="84" height="84" viewBox="0 0 120 120" fill="none" xmlns="http://w3.org">
-      <defs>
-        <linearGradient id="bgGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#e2edf8"/>
-          <stop offset="100%" stop-color="#bdd5ec"/>
-        </linearGradient>
-        <linearGradient id="fGrad" x1="35" y1="22" x2="75" y2="82" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#06b6d4"/>
-          <stop offset="45%" stop-color="#0f294a"/>
-          <stop offset="100%" stop-color="#09192f"/>
-        </linearGradient>
-        <linearGradient id="swooshGrad" x1="25" y1="68" x2="92" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#f97316"/>
-          <stop offset="50%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#22d3ee"/>
-        </linearGradient>
-      </defs>
-      <rect width="120" height="120" rx="26" fill="url(#bgGrad)"/>
-      <path d="M46 26H82L76 38H55L52 50H72L67 61H49L44 80H32L43 32C43.8 28.5 44.8 26 46 26Z" fill="url(#fGrad)"/>
-      <path d="M45 28H79L75 35H53L45 28Z" fill="#22d3ee" opacity="0.85"/>
-      <path d="M29 58C24 72 48 83 84 54" stroke="url(#swooshGrad)" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M32 63C30 74 52 80 82 56" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
-      <circle cx="88" cy="51" r="5.5" fill="#e2edf8" stroke="#0284c7" stroke-width="3"/>
-      <circle cx="88" cy="51" r="2" fill="#22d3ee"/>
-      <text x="60" y="102" font-family="Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="1" fill="#0f294a" text-anchor="middle">FIBERHELP</text>
-    </svg>
-    <h1 style="margin:6px 0 2px; font-size:1.45rem; letter-spacing:1px;">FIBERHELP</h1>
+    <div class="logo-box">
+      <span style="font-size:2.4rem; font-weight:900; color:#0f294a; font-style:italic;">F</span>
+    </div>
+    <h1 style="margin:4px 0 2px; font-size:1.45rem; letter-spacing:1px;">FIBERHELP</h1>
+    <div style="font-size:0.8rem; color:#94a3b8;">Suite Integral de Fibra Óptica</div>
+    <div class="gps-chip">● GPS Listo para Campo</div>
+  </div>
+
+  <div class="container">
+    <div class="hub-title">¿Qué operación vas a realizar hoy?</div>
+
+    <div class="mission-card m-install" onclick="openView('install')">
+      <div class="mission-icon">🔌</div>
+      <div>
+        <h3>Instalación FTTH / Acometidas</h3>
+        <p>Puerto NAP, potencia OPM, perfil WAN (PPPoE / IP Estática), GPS, fotos y Acta PDF.</p>
+      </div>
+    </div>
+
+    <div class="mission-card m-faults" onclick="openView('faults')">
+      <div class="mission-icon">🛠️</div>
+      <div>
+        <h3>Resolución de Fallas / Soporte</h3>
+        <p>Intermitencia, sin servicio, luz LED LOS, atenuación, cortes OTDR y colores TIA.</p>
+      </div>
+    </div>
+
+    <div class="mission-card m-kmz" onclick="openView('kmz')">
+      <div class="mission-icon">🗺️</div>
+      <div>
+        <h3>Despliegue y Construcción KMZ</h3>
+        <p>Mapa satelital, colores TIA para NAP/rutas, tipo de cable, certificación y archivo .KMZ.</p>
+      </div>
+    </div>
+
+    <div class="mission-card m-eng" onclick="openView('eng')">
+      <div class="mission-icon">📐</div>
+      <div>
+        <h3>Ingeniería y Diseño de Red</h3>
+        <p>Presupuesto óptico PON, vanos/flecha ADSS, tabla ITU-T, OTDR y conversor dBm/mW.</p>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-dark" style="margin-top:6px; padding:13px;" onclick="openView('logs')">
+      📂 Bitácora Global y Reportes Guardados (<span id="globalLogCount">0</span>)
+    </button>
+  </div>
+</div>
+
+<!-- MÓDULO A: INSTALACIÓN -->
+<div id="view-install" class="view-screen">
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
+    <h2>Instalación FTTH</h2>
+    <span class="badge-pill" style="background:#06b6d4;">Técnico</span>
+  </div>
+
+  <div class="container">
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">1. Punto de Conexión (Caja NAP)</h3>
+      <div class="grid-2">
+        <div>
+          <label>Código Caja NAP / CTO</label>
+          <input type="text" id="instNapCode" placeholder="Ej. NAP-04-NORTE" />
+        </div>
+        <div>
+          <label>Puerto Seleccionado</label>
+          <select id="instNapPort">
