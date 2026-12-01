@@ -5,14 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FiberHelp - Suite Integral de Fibra Óptica</title>
 
-  <!-- Leaflet (Mapas interactivos callejero y satelital) -->
   <link rel="stylesheet" href="https://unpkg.com" />
   <script src="https://unpkg.com"></script>
-
-  <!-- JSZip (Para empaquetar archivos .KMZ reales) -->
   <script src="https://cloudflare.com"></script>
-
-  <!-- jsPDF (Para generar Actas y Memorias en PDF) -->
   <script src="https://cloudflare.com"></script>
 
   <style>
@@ -35,13 +30,9 @@
       margin: 0; background: var(--bg); color: var(--text);
       padding-bottom: 35px;
     }
-
-    /* Vistas y Transiciones */
-    .view-screen { display: none; animation: fadeIn 0.2s ease-in-out; }
+    .view-screen { display: none; }
     .view-screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Barra Superior de Módulos */
     .topbar {
       background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
       padding: 12px 14px; border-bottom: 1px solid var(--border);
@@ -60,10 +51,7 @@
 
     .container { max-width: 680px; margin: auto; padding: 14px; }
 
-    /* Pantalla de Inicio (Hub Interactivo) */
-    .home-header {
-      text-align: center; padding: 22px 14px 10px;
-    }
+    .home-header { text-align: center; padding: 22px 14px 10px; }
     .gps-chip {
       display: inline-flex; align-items: center; gap: 6px;
       background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4);
@@ -76,10 +64,8 @@
     .mission-card {
       background: var(--card); border-radius: 14px; padding: 16px;
       margin-bottom: 13px; display: flex; align-items: center; gap: 14px;
-      cursor: pointer; transition: transform 0.15s;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.4);
     }
-    .mission-card:active { transform: scale(0.98); }
     .mission-icon {
       width: 50px; height: 50px; border-radius: 12px;
       display: flex; align-items: center; justify-content: center;
@@ -100,7 +86,6 @@
     .m-eng { border: 1.5px solid var(--violet); background: linear-gradient(145deg, #0f172a, #2e1065); }
     .m-eng .mission-icon { background: rgba(139, 92, 246, 0.2); color: var(--violet); }
 
-    /* Tarjetas Internas */
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 13px; padding: 15px; margin-bottom: 14px;
@@ -113,11 +98,9 @@
       border: 1px solid #334155; background: var(--card-inner);
       color: var(--text); font-size: 0.9rem; margin-bottom: 10px;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
-    /* Botones */
     .btn {
       width: 100%; padding: 10px 12px; border: none; border-radius: 8px;
       font-weight: 700; font-size: 0.86rem; cursor: pointer;
@@ -132,7 +115,6 @@
     .btn-whatsapp { background: #25D366; color: #020617; }
     .btn-rose { background: var(--rose); color: #fff; width: auto; padding: 5px 10px; font-size: 0.75rem; }
 
-    /* Resultados y Semáforos */
     .result-box {
       background: var(--card-inner); border-left: 4px solid var(--cyan);
       padding: 11px; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; margin-top: 6px;
@@ -142,7 +124,6 @@
       font-size: 0.74rem; font-weight: 800; margin-top: 6px; color: #020617;
     }
 
-    /* Galería Fotográfica */
     .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; }
     .photo-slot {
       background: var(--card-inner); border: 1px solid #334155;
@@ -159,14 +140,12 @@
       color: #fff; border: none; border-radius: 50%; width: 21px; height: 21px; font-weight: bold; cursor: pointer;
     }
 
-    /* Checklist */
     .check-item {
       display: flex; align-items: center; gap: 9px; background: var(--card-inner);
       padding: 9px 11px; border-radius: 8px; margin-bottom: 7px; font-size: 0.84rem;
     }
     .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--emerald); }
 
-    /* Paleta 12 Colores TIA */
     .tia-palette {
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
     }
@@ -174,22 +153,17 @@
       border: 2px solid transparent; border-radius: 8px; padding: 6px 2px;
       font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer;
     }
-    .tia-btn.selected { border-color: #fff; transform: scale(1.06); box-shadow: 0 0 10px rgba(255,255,255,0.4); }
+    .tia-btn.selected { border-color: #fff; transform: scale(1.06); }
 
-    /* Mapa KMZ */
     #kmzMap {
       height: 310px; width: 100%; border-radius: 10px; border: 1px solid #334155;
-      margin-bottom: 10px; z-index: 1;
+      margin-bottom: 10px; z-index: 1; background: #0f172a;
     }
 
-    /* Tabla estándar */
     table.std-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
-    table.std-table th, table.std-table td {
-      border: 1px solid #334155; padding: 7px; text-align: left;
-    }
+    table.std-table th, table.std-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
     table.std-table th { background: #1e293b; color: var(--cyan); }
 
-    /* Bitácora */
     .log-item {
       background: var(--card-inner); border: 1px solid #334155;
       border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; line-height: 1.45;
@@ -202,7 +176,6 @@
 
 <section id="view-home" class="view-screen active">
   <div class="home-header">
-    <!-- Nuevo Logotipo FiberHelp -->
     <svg width="84" height="84" viewBox="0 0 120 120" fill="none" xmlns="http://w3.org">
       <defs>
         <linearGradient id="bgGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
@@ -219,3 +192,14 @@
           <stop offset="50%" stop-color="#38bdf8"/>
           <stop offset="100%" stop-color="#22d3ee"/>
         </linearGradient>
+      </defs>
+      <rect width="120" height="120" rx="26" fill="url(#bgGrad)"/>
+      <path d="M46 26H82L76 38H55L52 50H72L67 61H49L44 80H32L43 32C43.8 28.5 44.8 26 46 26Z" fill="url(#fGrad)"/>
+      <path d="M45 28H79L75 35H53L45 28Z" fill="#22d3ee" opacity="0.85"/>
+      <path d="M29 58C24 72 48 83 84 54" stroke="url(#swooshGrad)" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M32 63C30 74 52 80 82 56" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/>
+      <circle cx="88" cy="51" r="5.5" fill="#e2edf8" stroke="#0284c7" stroke-width="3"/>
+      <circle cx="88" cy="51" r="2" fill="#22d3ee"/>
+      <text x="60" y="102" font-family="Arial, sans-serif" font-weight="800" font-size="12" letter-spacing="1" fill="#0f294a" text-anchor="middle">FIBERHELP</text>
+    </svg>
+    <h1 style="margin:6px 0 2px; font-size:1.45rem; letter-spacing:1px;">FIBERHELP</h1>
