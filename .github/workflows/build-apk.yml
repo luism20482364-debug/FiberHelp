@@ -31,7 +31,9 @@ jobs:
 
       - name: 5. Crear proyecto Android y asegurar archivos web
         run: |
-          npx cap add android
+            curl -sL https://cloudflare.com -o www/jspdf.umd.min.js
+            curl -sL https://cloudflare.com -o www/jszip.min.js
+            npx cap add android
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); open(p,"w").write(s.replace("<application","<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application"))'
           if [ -f "assets/icon.png" ]; then
             npm install -D @capacitor/assets
