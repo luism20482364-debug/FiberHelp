@@ -122,7 +122,14 @@
     <div class="card" style="border-top:3px solid #8b5cf6;">
       <h3 style="color:#8b5cf6;">2. Cliente y Perfil WAN</h3>
       <div class="grid-2">
-  <div><label>Serial ONT</label><input type="text" id="instOntSn" placeholder="HWTC48A92B1C" /></div>
+  <div>
+  <label>Serial ONT (GPON SN)</label>
+  <div style="display:flex; gap:5px;">
+    <input type="text" id="instOntSn" placeholder="HWTC48A92B1C" style="margin-bottom:0;" />
+    <button type="button" class="btn btn-cyan" style="width:auto; padding:0 12px;" onclick="startOntScanner()">📷</button>
+  </div>
+</div>
+
   <div><label>Plan</label><input type="text" id="instPlan" placeholder="300 Mbps" /></div>
 </div>
 <label>Dirección de Domicilio</label>
@@ -412,6 +419,15 @@ function openView(viewName) {
   if (viewName === 'kmz' && typeof initKmzMap === 'function') initKmzMap();
   if (viewName === 'logs' && typeof renderGlobalLogs === 'function') renderGlobalLogs();
 }
+  <div id="scannerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.95); z-index:3000; padding:16px; text-align:center;">
+  <div style="max-width:450px; margin:30px auto; background:#0f172a; border:2px solid #06b6d4; border-radius:14px; padding:14px;">
+    <h3 style="color:#06b6d4; margin:0 0 10px;">Apunta al Código de Barras / QR de la ONT</h3>
+    <video id="scannerVideo" autoplay playsinline style="width:100%; height:260px; object-fit:cover; border-radius:8px; background:#000; border:1px solid #334155;"></video>
+    <div id="scannerStatus" style="font-size:0.8rem; color:#94a3b8; margin:8px 0;">Buscando código de barras o QR...</div>
+    <button type="button" class="btn btn-rose" style="width:100%; padding:10px;" onclick="stopOntScanner()">Cancelar Escaneo</button>
+  </div>
+</div>
+
 </script>
 <link rel="stylesheet" href="leaflet.css" />
 <script src="leaflet.js"></script>
