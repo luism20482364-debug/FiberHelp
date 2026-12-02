@@ -909,3 +909,95 @@ function exportEngineeringPdf() {
   var pdfBase64 = doc.output('datauristring').split(',').at(1);
   shareBinaryFile("Memoria_Ingenieria_" + projName.replace(/\s+/g, "_") + ".pdf", pdfBase64, "application/pdf");
 }
+// =========================================================================
+// ESCÁNER UNIVERSAL DE CÓDIGO DE BARRAS Y QR PARA SERIAL ONT
+// =========================================================================
+var html5QrScanner = null;
+
+function startOntScanner() {
+  var modal = document.getElementById('scannerModal');
+  if (!modal) {
+    // Crear el modal dinámicamente si no existe en el HTML
+    modal = document.createElement('div');
+    modal.id = 'scannerModal';
+    modal.style.cssText = "display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.95); z-index:3000; padding:16px; text-align:center;";
+    modal.innerHTML =
+      '<div style="max-width:450px; margin:25px auto; background:#0f172a; border:2px solid #06b6d4; border-radius:14px; padding:14px;">' +
+        '<h3 style="color:#06b6d4; margin:0 0 10px;">Escanear Código de Barras / QR ONT</h3>' +
+        '<div id="qrReaderBox" style="width:100%; min-height:240px; background:#000; border-radius:8px; overflow:hidden;"></div>' +
+        '<div id="scannerStatus" style="font-size:0.8rem; color:#94a3b8; margin:8px 0;">Iniciando cámara trasera...</div>' +
+        '<input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="scanOntFromPhoto(event)" />' +
+        '<button type="button" class="btn btn-cyan" style="margin-bottom:8px;" onclick="document.getElementById(\'qrFileInput\').click()">📸 Tomar Foto a la Etiqueta (Alternativo)</button>' +
+        '<button type="button" class="btn btn-rose" style="width:100%; padding:10px;" onclick="stopOntScanner()">Cancelar</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+
+  modal.style.display = 'block';
+  var status = document.getElementById('scannerStatus');
+
+  if (typeof Html5Qrcode === 'undefined') {
+    status.innerText = "Usa el botón azul de abajo para tomar foto a la etiqueta.";
+    return;
+  }
+
+  try {
+    html5QrScanner = new Html5Qrcode("qrReaderBox");
+    html5QrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 150 } },
+      function(decodedText) {
+        processScannedOntCode(decodedText);
+      },
+      function() {}
+    ).then(function() {
+      status.innerText = "Apunta al código de barras o QR de la ONT...";
+    }).catch(function() {
+      status.innerText = "Cámara directa bloqueada. Toca el botón azul para tomar foto a la etiqueta.";
+    });
+  } catch (e) {
+    status.innerText = "Toca el botón azul para tomar foto a la etiqueta.";
+  }
+}
+
+function scanOntFromPhoto(e) {
+  var file = e.target.files.item(0);
+  if (!file) return;
+  var status = document.getElementById('scannerStatus');
+  if (typeof Html5Qrcode === 'undefined') {
+    alert("Librería de escaneo no cargada.");
+    return;
+  }
+  status.innerText = "Analizando código en la foto...";
+  var fileScanner = new Html5Qrcode("qrReaderBox");
+  fileScanner.scanFile(file, true)
+    .then(function(decodedText) {
+      processScannedOntCode(decodedText);
+    })
+    .catch(function() {
+      alert("No se pudo leer el código en la foto. Acércate más y asegúrate de tener buena luz.");
+      status.innerText = "Intenta de nuevo con mejor enfoque.";
+    });
+  e.target.value = "";
+}
+
+function processScannedOntCode(rawCode) {
+  var clean = rawCode.trim();
+  var snMatch = clean.match(/(?:SN|GPON|S\/N)?[:=\s]?([A-Z0-9]{12,16})/i);
+  var finalSn = snMatch ? snMatch.at(1).toUpperCase() : clean.toUpperCase();
+
+  document.getElementById('instOntSn').value = finalSn;
+  stopOntScanner();
+  alert("✓ Serial ONT capturado: " + finalSn);
+}
+
+function stopOntScanner() {
+  if (html5QrScanner) {
+    try {
+      html5QrScanner.stop().then(function() { html5QrScanner.clear(); }).catch(function() {});
+    } catch (e) {}
+    html5QrScanner = null;
+  }
+  var modal = document.getElementById('scannerModal');
+  if (modal) modal.style.display = 'none';
+}
