@@ -791,3 +791,121 @@ function calcEngCapacity() {
 }
 
 calcEngCapacity();
+// =========================================================================
+// EXPORTACIÓN DE MEMORIA DESCRIPTIVA DE INGENIERÍA FTTH EN PDF
+// =========================================================================
+function exportEngineeringPdf() {
+  if (!window.jspdf) {
+    alert("Error cargando motor PDF. Verifica la compilación.");
+    return;
+  }
+
+  var projName = document.getElementById('engProjName').value.trim() || "Proyecto Red FTTH";
+  var author = document.getElementById('engProjAuthor').value.trim() || "Ingeniería FiberHelp";
+  var dateStr = new Date().toLocaleDateString();
+
+  // Recopilar datos de Presupuesto Óptico
+  var ponSel = document.getElementById('engPonClass');
+  var ponText = ponSel.options.item(ponSel.selectedIndex).text;
+  var lamSel = document.getElementById('engLambda');
+  var lamText = lamSel.options.item(lamSel.selectedIndex).text;
+  var sp1Sel = document.getElementById('engSp1');
+  var sp1Text = sp1Sel.options.item(sp1Sel.selectedIndex).text;
+  var sp2Sel = document.getElementById('engSp2');
+  var sp2Text = sp2Sel.options.item(sp2Sel.selectedIndex).text;
+  var budgetRes = document.getElementById('engBudgetResult').innerText.replace(/\n+/g, " | ");
+
+  // Recopilar datos Mecánicos ADSS
+  var spanL = document.getElementById('engSpan').value;
+  var cableW = document.getElementById('engWeight').value;
+  var poleH = document.getElementById('engPoleH').value;
+  var sagPct = document.getElementById('engSagPct').value;
+  var sagRes = document.getElementById('engSagResult').innerText.replace(/\n+/g, " | ");
+
+  // Recopilar datos de Capacidad OLT
+  var capRes = document.getElementById('engCapacityResult').innerText.replace(/\n+/g, "\n• ");
+
+  var doc = new window.jspdf.jsPDF();
+
+  // Encabezado Corporativo
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, 210, 28, 'F');
+  doc.setFontSize(16);
+  doc.setTextColor(6, 182, 212);
+  doc.setFont(undefined, "bold");
+  doc.text("FIBERHELP - MEMORIA DESCRIPTIVA DE INGENIERÍA", 14, 13);
+  doc.setFontSize(10);
+  doc.setTextColor(226, 232, 240);
+  doc.setFont(undefined, "normal");
+  doc.text("Proyecto: " + projName + "   |   Fecha: " + dateStr, 14, 21);
+
+  var y = 38;
+  doc.setTextColor(20, 20, 20);
+  doc.setFontSize(10.5);
+  doc.setFont(undefined, "bold");
+  doc.text("Responsable Técnico: " + author, 14, y);
+  y += 10;
+
+  // Sección 1: Presupuesto Óptico
+  doc.setTextColor(2, 132, 199);
+  doc.setFontSize(12);
+  doc.text("1. CÁLCULO DE PRESUPUESTO ÓPTICO PON", 14, y);
+  y += 6;
+  doc.setTextColor(30, 30, 30);
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  var sec1 = [
+    "• Tecnología / Clase OLT: " + ponText + " (" + lamText + ")",
+    "• Distancia Enlace: " + document.getElementById('engDist').value + " km | Fusiones: " + document.getElementById('engFusion').value + " | Conectores: " + document.getElementById('engConn').value,
+    "• Arquitectura Splitteo: N1 = " + sp1Text + "  --->  N2 = " + sp2Text,
+    "• Resultado: " + budgetRes
+  ];
+  sec1.forEach(function(line) {
+    var wrapped = doc.splitTextToSize(line, 180);
+    doc.text(wrapped, 14, y);
+    y += wrapped.length * 5.5;
+  });
+  y += 6;
+
+  // Sección 2: Cálculo Mecánico ADSS
+  doc.setTextColor(217, 119, 6);
+  doc.setFontSize(12);
+  doc.setFont(undefined, "bold");
+  doc.text("2. DISEÑO MECÁNICO DE TENDIDO AÉREO (ADSS)", 14, y);
+  y += 6;
+  doc.setTextColor(30, 30, 30);
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  var sec2 = [
+    "• Vano de Diseño (L): " + spanL + " m | Peso Cable: " + cableW + " kg/km | Altura Herraje: " + poleH + " m | Flecha: " + sagPct + "%",
+    "• Resultado: " + sagRes
+  ];
+  sec2.forEach(function(line) {
+    var wrapped = doc.splitTextToSize(line, 180);
+    doc.text(wrapped, 14, y);
+    y += wrapped.length * 5.5;
+  });
+  y += 6;
+
+  // Sección 3: Dimensionamiento OLT y Planta Externa
+  doc.setTextColor(124, 58, 237);
+  doc.setFontSize(12);
+  doc.setFont(undefined, "bold");
+  doc.text("3. DIMENSIONAMIENTO DE CAPACIDAD OLT Y PLANTA EXTERNA", 14, y);
+  y += 6;
+  doc.setTextColor(30, 30, 30);
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  var capLines = doc.splitTextToSize("• " + capRes, 180);
+  doc.text(capLines, 14, y);
+  y += capLines.length * 5.5 + 12;
+
+  // Pie de firma
+  doc.setDrawColor(150);
+  doc.line(14, y, 90, y);
+  doc.setFontSize(9);
+  doc.text("Firma / Sello Ingeniería: " + author, 14, y + 5);
+
+  var pdfBase64 = doc.output('datauristring').split(',').at(1);
+  shareBinaryFile("Memoria_Ingenieria_" + projName.replace(/\s+/g, "_") + ".pdf", pdfBase64, "application/pdf");
+}
