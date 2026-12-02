@@ -219,3 +219,123 @@ function saveFaultReport(shareNow) {
   if (shareNow) generateSinglePdfAndShare(entry);
   else alert("Ticket y materiales guardados en la Bitácora Global.");
 }
+var sigState = { sigCanvasInstall: false, sigCanvasFault: false };
+
+function initSignaturePad(canvasId) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = "round";
+  var drawing = false;
+
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var touch = e.touches ? e.touches.item(0) : e;
+    return {
+      x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function startDraw(e) {
+    drawing = true;
+    sigState[canvasId] = true;
+    var p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function moveDraw(e) {
+    if (!drawing) return;
+    var p = getPos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function endDraw() { drawing = false; }
+
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', moveDraw);
+  canvas.addEventListener('mouseup', endDraw);
+}
+
+function clearSignature(canvasId) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  sigState[canvasId] = false;
+}
+
+function getSignatureData(canvasId) {
+  if (!sigState[canvasId]) return null;
+  var canvas = document.getElementById(canvasId);
+  return canvas ? canvas.toDataURL('image/png') : null;
+}
+
+initSignaturePad('sigCanvasInstall');
+initSignaturePad('sigCanvasFault');
+
+// Actualizar guardado para incluir firma táctil
+var origSaveInst = saveInstallationActa;
+saveInstallationActa = function(shareNow) {
+  var sigImg = getSignatureData('sigCanvasInstall');
+  origSaveInst(false);
+  if (appLogs.length > 0 && sigImg) {
+    appLogs.at(0).signature = sigImg;
+    localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs));
+  }
+  if (shareNow && appLogs.length > 0) generateSinglePdfAndShare(appLogs.at(0));
+};
+
+var origSaveFlt = saveFaultReport;
+saveFaultReport = function(shareNow) {
+  var sigImg = getSignatureData('sigCanvasFault');
+  origSaveFlt(false);
+  if (appLogs.length > 0 && sigImg) {
+    appLogs.at(0).signature = sigImg;
+    localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs));
+  }
+  if (shareNow && appLogs.length > 0) generateSinglePdfAndShare(appLogs.at(0));
+};
+
+// Incluir firma en Vista Previa y PDF
+var origGeneratePdf = generateSinglePdfAndShare;
+generateSinglePdfAndShare = function(entry) {
+  if (!window.jspdf) { alert("Error cargando motor PDF."); return; }
+  var doc = new window.jspdf.jsPDF();
+  doc.setFontSize(15); doc.setTextColor(2, 132, 199); doc.text("FIBERHELP - " + entry.type, 14, 18);
+  doc.setFontSize(9.5); doc.setTextColor(80); doc.text("Fecha: " + entry.date, 14, 24);
+  doc.setFontSize(11); doc.setTextColor(20); doc.setFont(undefined, "bold"); doc.text(entry.title, 14, 33);
+  doc.setFont(undefined, "normal"); doc.setFontSize(10);
+  var lines = doc.splitTextToSize(entry.details, 180); doc.text(lines, 14, 41);
+  var y = 44 + (lines.length * 5.5);
+
+  if (entry.photos && entry.photos.length > 0) {
+    doc.setFont(undefined, "bold"); doc.text("Evidencia Fotográfica:", 14, y); y += 6;
+    var x = 14;
+    entry.photos.forEach(function(p) {
+      if (y > 220) { doc.addPage(); y = 20; x = 14; }
+      try { doc.addImage(p.img, 'JPEG', x, y, 85, 58); doc.setFontSize(8); doc.text(p.title, x, y + 62); } catch (e) {}
+      if (x === 14) { x = 108; } else { x = 14; y += 70; }
+    });
+    if (x === 108) y += 70;
+  }
+
+  if (entry.signature) {
+    if (y > 240) { doc.addPage(); y = 20; }
+    doc.setFont(undefined, "bold"); doc.setFontSize(10);
+    doc.text("Firma de Conformidad del Cliente:", 14, y + 6);
+    try { doc.addImage(entry.signature, 'PNG', 14, y + 9, 65, 25); } catch (e) {}
+    doc.line(14, y + 36, 85, y + 36);
+  }
+
+  var pdfBase64 = doc.output('datauristring').split(',').at(1);
+  shareBinaryFile("FiberHelp_" + Date.now() + ".pdf", pdfBase64, "application/pdf");
+};
