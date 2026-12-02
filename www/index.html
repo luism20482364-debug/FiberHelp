@@ -295,6 +295,32 @@
         <div><label>Hilos</label><select id="kmzFiberCap"><option>12H</option><option selected>24H</option><option>48H</option><option>96H</option></select></div>
       </div>
       <div id="kmzCustomCableBox" style="display:none;"><input type="text" id="kmzCustomCableText" placeholder="Tipo de fibra..." /></div>
+            <div class="grid-3">
+        <div>
+          <label>Tipo Poste</label>
+          <select id="kmzPoleType">
+            <option value="Concreto 12m">Concreto 12m</option>
+            <option value="Tubular Acero">Tubular Acero</option>
+            <option value="Media Tensión">Media Tensión</option>
+            <option value="Baja Tensión">Baja Tensión</option>
+            <option value="Tanquilla Subt.">Tanquilla Subt.</option>
+          </select>
+        </div>
+        <div>
+          <label>Herraje / Anclaje</label>
+          <select id="kmzHardware">
+            <option value="Suspensión (Paso)">Suspensión (Paso)</option>
+            <option value="Retención Simple">Retención Simple</option>
+            <option value="Retención Doble">Retención Doble</option>
+            <option value="Sin Herraje">Sin Herraje</option>
+          </select>
+        </div>
+        <div>
+          <label>Reserva Coca (m)</label>
+          <input type="number" id="kmzReserveM" value="0" min="0" step="5" />
+        </div>
+      </div>
+
       <div id="kmzMap"></div>
       <div class="grid-2" style="margin-bottom:8px;">
         <button type="button" class="btn btn-dark" onclick="centerMapGps(false)">🎯 Mi GPS</button>
