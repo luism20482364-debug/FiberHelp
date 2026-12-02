@@ -39,7 +39,8 @@ jobs:
           cp node_modules/jszip/dist/jszip.min.js www/jszip.min.js
           cp node_modules/html5-qrcode/html5-qrcode.min.js www/html5-qrcode.min.js
           npx cap add android
-          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); open(p,"w").write(s.replace("<application","<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application"))'
+          python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); open(p,"w").write(s.replace("<application","<uses-permission android:name=\"android.permission.INTERNET\"/><uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/><uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application android:usesCleartextTraffic=\"true\""))'
+          roid:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application"))'
           npx cap sync android
           mkdir -p android/app/src/main/assets/public
           cp -r www/* android/app/src/main/assets/public/
