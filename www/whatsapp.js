@@ -730,3 +730,60 @@ initKmzMap = function() {
 
   updateKmzSummary();
 };
+// =========================================================================
+// CARGADOR SATELITAL DIRECTO VIA FETCH (EVITA BLOQUEO DE WEBVIEW ANDROID)
+// =========================================================================
+initKmzMap = function() {
+  var container = document.getElementById('kmzMap');
+  if (!container || typeof L === 'undefined') return;
+  container.style.height = "330px";
+  container.style.width = "100%";
+
+  if (map) {
+    setTimeout(function() { map.invalidateSize(true); }, 200);
+    return;
+  }
+
+  map = L.map('kmzMap', { zoomControl: true, attributionControl: false }).setView(new Array(10.2345, -66.6590), 17);
+
+  var FetchTileLayer = L.TileLayer.extend({
+    createTile: function(coords, done) {
+      var tile = document.createElement('img');
+      tile.style.width = "256px";
+      tile.style.height = "256px";
+      var url = this.getTileUrl(coords);
+
+      fetch(url)
+        .then(function(res) { return res.blob(); })
+        .then(function(blob) {
+          tile.src = URL.createObjectURL(blob);
+          done(null, tile);
+        })
+        .catch(function(err) {
+          done(err, tile);
+        });
+      return tile;
+    }
+  });
+
+  satLayer = new FetchTileLayer('https://arcgisonline.com{z}/{y}/{x}', {
+    maxZoom: 19
+  });
+
+  osmLayer = new FetchTileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
+    maxZoom: 19
+  });
+
+  satLayer.addTo(map);
+  isSatellite = true;
+
+  mapLayersGroup = L.layerGroup().addTo(map);
+  map.on('click', onMapClick);
+
+  setTimeout(function() {
+    map.invalidateSize(true);
+    locateUserOnKmzMap(true);
+  }, 350);
+
+  updateKmzSummary();
+};
