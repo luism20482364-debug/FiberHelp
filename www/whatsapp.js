@@ -1001,3 +1001,95 @@ function stopOntScanner() {
   var modal = document.getElementById('scannerModal');
   if (modal) modal.style.display = 'none';
 }
+// =========================================================================
+// ESCÁNER HD CON ENFOQUE CONTINUO, LINTERNA Y ZOOM PARA CÓDIGOS DE BARRAS
+// =========================================================================
+var scannerTorchOn = false;
+var scannerZoomLevel = 1;
+
+startOntScanner = function() {
+  var modal = document.getElementById('scannerModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'scannerModal';
+    modal.style.cssText = "display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.96); z-index:3000; padding:14px; text-align:center;";
+    modal.innerHTML =
+      '<div style="max-width:460px; margin:20px auto; background:#0f172a; border:2px solid #06b6d4; border-radius:14px; padding:14px;">' +
+        '<h3 style="color:#06b6d4; margin:0 0 8px;">Escanear Código de Barras / QR ONT</h3>' +
+        '<div id="qrReaderBox" style="width:100%; min-height:260px; background:#000; border-radius:8px; overflow:hidden;"></div>' +
+        '<div id="scannerStatus" style="font-size:0.8rem; color:#94a3b8; margin:8px 0;">Buscando lente principal HD...</div>' +
+        '<div class="grid-2" style="margin-bottom:8px;">' +
+          '<button type="button" class="btn btn-amber" onclick="toggleScannerTorch()">🔦 Linterna</button>' +
+          '<button type="button" class="btn btn-violet" onclick="toggleScannerZoom()">🔍 Zoom 1x / 2x</button>' +
+        '</div>' +
+        '<input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="scanOntFromPhoto(event)" />' +
+        '<button type="button" class="btn btn-cyan" style="margin-bottom:8px;" onclick="document.getElementById(\'qrFileInput\').click()">📸 Tomar Foto Nítida a Etiqueta</button>' +
+        '<button type="button" class="btn btn-rose" style="width:100%; padding:10px;" onclick="stopOntScanner()">Cancelar</button>' +
+      '</div>';
+    document.body.appendChild(modal);
+  }
+
+  modal.style.display = 'block';
+  scannerTorchOn = false;
+  scannerZoomLevel = 1;
+  var status = document.getElementById('scannerStatus');
+
+  if (typeof Html5Qrcode === 'undefined') {
+    status.innerText = "Usa el botón azul para tomar foto nítida.";
+    return;
+  }
+
+  Html5Qrcode.getCameras().then(function(cameras) {
+    // Seleccionar la cámara trasera principal (evitando sensores monocromáticos/profundidad)
+    var backCam = { facingMode: "environment" };
+    if (cameras && cameras.length > 0) {
+      var rearList = cameras.filter(function(c) { return /back|rear|trasera|environment/i.test(c.label); });
+      var chosen = rearList.length > 0 ? rearList.at(0) : cameras.at(cameras.length - 1);
+      backCam = chosen.id;
+    }
+
+    html5QrScanner = new Html5Qrcode("qrReaderBox");
+    html5QrScanner.start(
+      backCam,
+      {
+        fps: 15,
+        qrbox: { width: 280, height: 120 },
+        videoConstraints: {
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+          advanced: [{ focusMode: "continuous" }]
+        }
+      },
+      function(decodedText) {
+        processScannedOntCode(decodedText);
+      },
+      function() {}
+    ).then(function() {
+      status.innerText = "Enfoque HD activo. Usa Zoom 2x o Linterna si está oscuro.";
+    }).catch(function() {
+      status.innerText = "Usa el botón azul de foto nítida abajo.";
+    });
+  }).catch(function() {
+    status.innerText = "Usa el botón azul de foto nítida abajo.";
+  });
+};
+
+function toggleScannerTorch() {
+  if (!html5QrScanner) return;
+  scannerTorchOn = !scannerTorchOn;
+  try {
+    html5QrScanner.applyVideoConstraints({ advanced: [{ torch: scannerTorchOn }] });
+  } catch (e) {
+    alert("Linterna no disponible en este modo.");
+  }
+}
+
+function toggleScannerZoom() {
+  if (!html5QrScanner) return;
+  scannerZoomLevel = (scannerZoomLevel === 1) ? 2 : 1;
+  try {
+    html5QrScanner.applyVideoConstraints({ advanced: [{ zoom: scannerZoomLevel }] });
+  } catch (e) {
+    alert("Zoom óptico no soportado en esta lente.");
+  }
+}
