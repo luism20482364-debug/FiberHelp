@@ -116,3 +116,49 @@ function openReportPreview(id) {
 function closePreviewModal() {
   document.getElementById('previewModal').style.display = 'none';
 }
+function initKmzMap() {
+  if (typeof L === 'undefined') {
+    document.getElementById('kmzMap').innerHTML = "<div style='padding:25px; text-align:center; color:#94a3b8;'>Cargando motor de mapa...</div>";
+    return;
+  }
+  if (map) {
+    setTimeout(function() {
+      map.invalidateSize();
+      if (satLayer) satLayer.redraw();
+    }, 300);
+    return;
+  }
+
+  // Coordenadas iniciales Santa Teresa del Tuy mientras fija el GPS
+  map = L.map('kmzMap', {
+    zoomControl: true,
+    preferCanvas: true
+  }).setView(new Array(10.2345, -66.6590), 16);
+
+  // Servidor Satelital Esri (Rápido y sin bloqueo en Android WebView)
+  satLayer = L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', {
+    maxZoom: 19,
+    crossOrigin: true,
+    updateWhenIdle: false,
+    keepBuffer: 2,
+    attribution: 'Esri Satélite'
+  });
+
+  // Servidor Callejero rápido
+  osmLayer = L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    crossOrigin: true,
+    updateWhenIdle: false,
+    attribution: 'Calles'
+  });
+
+  satLayer.addTo(map);
+  mapLayersGroup = L.layerGroup().addTo(map);
+  map.on('click', onMapClick);
+
+  setTimeout(function() {
+    map.invalidateSize();
+    centerMapGps(true);
+  }, 450);
+  updateKmzSummary();
+}
