@@ -162,3 +162,60 @@ function initKmzMap() {
   }, 450);
   updateKmzSummary();
 }
+function saveInstallationActa(shareNow) {
+  var client = document.getElementById('instClient').value.trim() || "Cliente";
+  var addr = document.getElementById('instAddress').value.trim() || "Sin dirección";
+  var nap = document.getElementById('instNapCode').value.trim() || "NAP-01";
+  var port = document.getElementById('instNapPort').value;
+  var dropM = document.getElementById('instDropMeters').value || "0";
+
+  var mats = "Materiales: " + dropM + "m Drop, " +
+    (document.getElementById('matInstConn').value || 0) + " Conect. SC/APC, " +
+    (document.getElementById('matInstTens').value || 0) + " Tensores, " +
+    (document.getElementById('matInstRos').value || 0) + " Roseta, " +
+    (document.getElementById('matInstPatch').value || 0) + " Patchcord, " +
+    (document.getElementById('matInstStrap').value || 0) + " Grapas";
+
+  var entry = {
+    id: Date.now(),
+    type: "INSTALACIÓN FTTH",
+    date: new Date().toLocaleString(),
+    title: client + " (" + nap + " - " + port + ")",
+    details: "Dirección: " + addr + " | Perfil: " + document.getElementById('instWanProfile').value + " | SN: " + (document.getElementById('instOntSn').value || '-') + " | NAP Out: " + document.getElementById('instNapPower').value + " dBm | Roseta In: " + document.getElementById('instOntPower').value + " dBm | GPS Casa: " + (document.getElementById('instClientGps').value || '-') + " | " + mats,
+    photos: installPhotos.filter(function(p) { return p.img; }).map(function(p) { return { title: p.title, img: p.img }; })
+  };
+  appLogs.unshift(entry);
+  localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs));
+  updateLogBadge();
+  if (shareNow) generateSinglePdfAndShare(entry);
+  else alert("Acta y materiales guardados en la Bitácora Global.");
+}
+
+function saveFaultReport(shareNow) {
+  var ticket = document.getElementById('fltTicket').value.trim() || ("TCK-" + Math.floor(1000 + Math.random() * 9000));
+  var client = document.getElementById('fltClient').value.trim() || "Cliente";
+  var fType = document.getElementById('fltType').value === 'Personalizada'
+    ? (document.getElementById('fltCustomDesc').value.trim() || "Falla personalizada")
+    : document.getElementById('fltType').value;
+
+  var mats = "Materiales: " +
+    (document.getElementById('matFltConn').value || 0) + " Conect. SC/APC, " +
+    (document.getElementById('matFltSleeve').value || 0) + " Mangas Fusión, " +
+    (document.getElementById('matFltTens').value || 0) + " Tensores, " +
+    (document.getElementById('matFltDrop').value || 0) + "m Drop, " +
+    (document.getElementById('matFltRos').value || 0) + " Roseta/Acopl.";
+
+  var entry = {
+    id: Date.now(),
+    type: "REPORTE DE FALLA",
+    date: new Date().toLocaleString(),
+    title: "Ticket #" + ticket + " — " + client,
+    details: "Falla: " + fType + " | Tel: " + (document.getElementById('fltPhone').value || '-') + " | Dir: " + (document.getElementById('fltAddress').value || '-') + " | Perfil: " + document.getElementById('fltProfile').value + " | OPM: " + document.getElementById('fltMeasPower').value + " dBm | " + mats,
+    photos: faultPhotos.filter(function(p) { return p.img; }).map(function(p) { return { title: p.title, img: p.img }; })
+  };
+  appLogs.unshift(entry);
+  localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs));
+  updateLogBadge();
+  if (shareNow) generateSinglePdfAndShare(entry);
+  else alert("Ticket y materiales guardados en la Bitácora Global.");
+}
