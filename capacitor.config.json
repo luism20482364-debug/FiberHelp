@@ -2,17 +2,12 @@
   "appId": "com.fiberhelp.app",
   "appName": "FiberHelp",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https",
-    "cleartext": true
+    "androidScheme": "http",
+    "cleartext": true,
+    "allowNavigation": ["*"]
   },
-  "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 1500,
-      "backgroundColor": "#070d19",
-      "showSpinner": false
-    }
+  "android": {
+    "allowMixedContent": true
   }
 }
-
