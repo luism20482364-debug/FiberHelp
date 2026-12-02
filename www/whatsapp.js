@@ -327,49 +327,27 @@ function syncInstallationToCloud(nap, port, client, sn, pwr, entry) {
 initFiberIndexedDB();
 calcEngCapacity();
 // =========================================================================
-// CONTROL NATIVO DEL BOTÓN "ATRÁS" DEL TELÉFONO (EVITA SALIDA ACCIDENTAL)
+// INTERCEPTOR NATIVO DE CAPACITOR PARA EL BOTÓN ATRÁS DE ANDROID
 // =========================================================================
-var currentActiveScreen = 'home';
-var lastBackPressTime = 0;
-
-var origOpenView = openView;
-openView = function(viewName) {
-  origOpenView(viewName);
-  currentActiveScreen = viewName;
-  if (viewName !== 'home') {
-    history.pushState({ view: viewName }, "", "#" + viewName);
-  }
-};
-
-// Mantener siempre un estado base en el historial para interceptar el gesto Atrás
-history.replaceState({ view: 'home' }, "", "#home");
-
-window.addEventListener('popstate', function() {
-  // 1. Si el escáner de cámara está abierto, cerrarlo
+function handleHardwareBack() {
   var scanner = document.getElementById('scannerModal');
   if (scanner && scanner.style.display !== 'none') {
     stopOntScanner();
-    history.pushState({ view: currentActiveScreen }, "", "#" + currentActiveScreen);
     return;
   }
 
-  // 2. Si la vista previa de reporte está abierta, cerrarla
   var preview = document.getElementById('previewModal');
   if (preview && preview.style.display === 'block') {
     closePreviewModal();
-    history.pushState({ view: currentActiveScreen }, "", "#" + currentActiveScreen);
     return;
   }
 
-  // 3. Si estamos dentro de un módulo, regresar a la pantalla de Inicio
   if (currentActiveScreen !== 'home') {
     origOpenView('home');
     currentActiveScreen = 'home';
-    history.pushState({ view: 'home' }, "", "#home");
     return;
   }
 
-  // 4. Si ya estamos en Inicio, pedir doble toque en menos de 2 segundos para salir
   var now = Date.now();
   if (now - lastBackPressTime < 2000) {
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
@@ -377,12 +355,20 @@ window.addEventListener('popstate', function() {
     }
   } else {
     lastBackPressTime = now;
-    history.pushState({ view: 'home' }, "", "#home");
-    // Mostrar aviso discreto flotante
     var toast = document.createElement('div');
     toast.innerText = "Presiona Atrás de nuevo para salir de FiberHelp";
     toast.style.cssText = "position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1e293b; color:#f8fafc; border:1px solid #06b6d4; padding:10px 18px; border-radius:20px; font-size:0.82rem; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.5);";
     document.body.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 1800);
   }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', handleHardwareBack);
+  }
 });
+
+if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener('backButton', handleHardwareBack);
+}
