@@ -29,7 +29,7 @@ jobs:
           echo '{"name":"fiberhelp","version":"1.0.0","private":true}' > package.json
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 --legacy-peer-deps
 
-            - name: 5. Crear proyecto Android y asegurar archivos web
+      - name: 5. Crear proyecto Android y asegurar archivos web
         run: |
           curl -sL https://cloudflare.com -o www/jspdf.umd.min.js
           curl -sL https://cloudflare.com -o www/jszip.min.js
@@ -44,7 +44,6 @@ jobs:
           npx cap sync android
           mkdir -p android/app/src/main/assets/public
           cp -r www/* android/app/src/main/assets/public/
-
 
       - name: 6. Compilar APK con Gradle
         run: |
