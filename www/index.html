@@ -373,8 +373,36 @@
       </div>
       <div class="grid-3">
         <div><label>Conect.</label><input type="number" id="engConn" value="2" oninput="calcEngBudget()" /></div>
-        <div><label>Split N1</label><select id="engSp1" onchange="calcEngBudget()"><option value="0">0</option><option value="7.2" selected>1:4</option><option value="10.5">1:8</option><option value="13.8">1:16</option></select></div>
-        <div><label>Split N2</label><select id="engSp2" onchange="calcEngBudget()"><option value="0">0</option><option value="7.2">1:4</option><option value="10.5" selected>1:8</option><option value="13.8">1:16</option></select></div>
+             <div>
+       <label>Split N1 / Tap</label>
+       <select id="engSp1" onchange="calcEngBudget()">
+         <option value="0">Ninguno (0 dB)</option>
+         <option value="3.5">1:2 Balanceado (3.5 dB)</option>
+         <option value="7.2" selected>1:4 Balanceado (7.2 dB)</option>
+         <option value="10.5">1:8 Balanceado (10.5 dB)</option>
+         <option value="13.8">1:16 Balanceado (13.8 dB)</option>
+         <option value="0.7">Tap 10/90 Paso (0.7 dB)</option>
+         <option value="10.8">Tap 10/90 Deriv (10.8 dB)</option>
+         <option value="1.2">Tap 20/80 Paso (1.2 dB)</option>
+         <option value="7.5">Tap 20/80 Deriv (7.5 dB)</option>
+         <option value="1.8">Tap 30/70 Paso (1.8 dB)</option>
+         <option value="5.6">Tap 30/70 Deriv (5.6 dB)</option>
+         <option value="2.5">Tap 40/60 Paso (2.5 dB)</option>
+         <option value="4.3">Tap 40/60 Deriv (4.3 dB)</option>
+       </select>
+     </div>
+     <div>
+       <label>Split N2 / NAP</label>
+       <select id="engSp2" onchange="calcEngBudget()">
+         <option value="0">Ninguno (0 dB)</option>
+         <option value="3.5">1:2 Balanceado (3.5 dB)</option>
+         <option value="7.2">1:4 Balanceado (7.2 dB)</option>
+         <option value="10.5" selected>1:8 Balanceado (10.5 dB)</option>
+         <option value="13.8">1:16 Balanceado (13.8 dB)</option>
+         <option value="17.2">1:32 Balanceado (17.2 dB)</option>
+       </select>
+     </div>
+
       </div>
       <div class="result-box" id="engBudgetResult"></div>
     </div>
@@ -394,6 +422,33 @@
 
     <div class="card" style="border-top:3px solid #10b981;">
       <h3 style="color:#10b981;">3. Conversor dBm ↔ mW</h3>
+          <div class="card" style="border-top:3px solid #8b5cf6;">
+      <h3 style="color:#8b5cf6;">4. Dimensionamiento OLT y Capacidad PON</h3>
+      <div class="grid-2">
+        <div><label>Casas/Locales (HP)</label><input type="number" id="engHp" value="512" min="1" oninput="calcEngCapacity()" /></div>
+        <div><label>Penetración (%)</label><input type="number" id="engPenPct" value="50" min="1" max="100" oninput="calcEngCapacity()" /></div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>Ratio PON</label>
+          <select id="engPonRatio" onchange="calcEngCapacity()">
+            <option value="64" selected>1:64 (GPON)</option>
+            <option value="128">1:128 (XGS/GPON)</option>
+            <option value="32">1:32 (Premium)</option>
+          </select>
+        </div>
+        <div>
+          <label>Puertos/NAP</label>
+          <select id="engNapSize" onchange="calcEngCapacity()">
+            <option value="8">8 Puertos</option>
+            <option value="16" selected>16 Puertos</option>
+          </select>
+        </div>
+        <div><label>Plan Prom. (Mbps)</label><input type="number" id="engAvgPlan" value="200" oninput="calcEngCapacity()" /></div>
+      </div>
+      <div class="result-box" id="engCapacityResult"></div>
+    </div>
+
       <div class="grid-2">
         <div><label>dBm</label><input type="number" id="engDbm" step="0.1" value="-18" oninput="engFromDbm()" /></div>
         <div><label>mW</label><input type="number" id="engMw" step="0.0001" oninput="engFromMw()" /></div>
