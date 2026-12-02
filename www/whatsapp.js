@@ -542,3 +542,90 @@ onPhotoCaptured = function(e) {
 };
 
 initFiberIndexedDB();
+// =========================================================================
+// RESUMEN ACUMULADO DE MATERIALES GASTADOS EN EL DÍA
+// =========================================================================
+var lastDailySummaryText = "";
+
+function calculateDailyMaterials() {
+  var box = document.getElementById('dailyMaterialsBox');
+  if (!box) return;
+
+  var todayStr = new Date().toLocaleDateString();
+  var totals = {
+    dropM: 0,
+    conn: 0,
+    tens: 0,
+    ros: 0,
+    patch: 0,
+    strap: 0,
+    sleeve: 0,
+    orders: 0
+  };
+
+  function extractNum(text, regex) {
+    var m = text.match(regex);
+    return m && m.at(1) ? (parseFloat(m.at(1)) || 0) : 0;
+  }
+
+  appLogs.forEach(function(item) {
+    // Filtrar registros del día actual (comparando la fecha local)
+    var itemDateOnly = (item.date || "").split(",").at(0).trim();
+    if (itemDateOnly === todayStr) {
+      totals.orders += 1;
+      var d = item.details || "";
+      totals.dropM += extractNum(d, /(\d+(?:\.\d+)?)\s*m\s*Drop/i);
+      totals.conn += extractNum(d, /(\d+)\s*Conect\.\s*SC\/APC/i);
+      totals.tens += extractNum(d, /(\d+)\s*Tensores/i);
+      totals.ros += extractNum(d, /(\d+)\s*Roseta/i);
+      totals.patch += extractNum(d, /(\d+)\s*Patchcord/i);
+      totals.strap += extractNum(d, /(\d+)\s*Grapas/i);
+      totals.sleeve += extractNum(d, /(\d+)\s*Mangas\s*Fusi[oó]n/i);
+    }
+  });
+
+  if (totals.orders === 0) {
+    box.innerHTML = "<span style='color:#94a3b8;'>Aún no hay instalaciones o fallas registradas hoy (" + todayStr + ").</span>";
+    lastDailySummaryText = "";
+    return;
+  }
+
+  box.innerHTML =
+    "<div style='margin-bottom:6px; color:#38bdf8;'><strong>Órdenes ejecutadas hoy (" + todayStr + "): " + totals.orders + "</strong></div>" +
+    "<div class='grid-2'>" +
+      "<div>• Cable Drop: <strong>" + totals.dropM + " m</strong></div>" +
+      "<div>• Conect. SC/APC: <strong>" + totals.conn + " und</strong></div>" +
+      "<div>• Tensores/Herrajes: <strong>" + totals.tens + " und</strong></div>" +
+      "<div>• Rosetas/Acopl.: <strong>" + totals.ros + " und</strong></div>" +
+      "<div>• Patchcords: <strong>" + totals.patch + " und</strong></div>" +
+      "<div>• Mangas Fusión: <strong>" + totals.sleeve + " und</strong></div>" +
+      "<div>• Grapas/Precintos: <strong>" + totals.strap + " und</strong></div>" +
+    "</div>";
+
+  lastDailySummaryText =
+    "📦 *CIERRE DE MATERIALES FIBERHELP (" + todayStr + ")*\n" +
+    "• Órdenes cerradas: *" + totals.orders + "*\n" +
+    "• Cable Drop: *" + totals.dropM + " m*\n" +
+    "• Conectores SC/APC: *" + totals.conn + " und*\n" +
+    "• Tensores/Herrajes: *" + totals.tens + " und*\n" +
+    "• Rosetas/Acopladores: *" + totals.ros + " und*\n" +
+    "• Patchcords: *" + totals.patch + " und*\n" +
+    "• Mangas de Fusión: *" + totals.sleeve + " und*\n" +
+    "• Grapas/Precintos: *" + totals.strap + " und*";
+}
+
+function shareDailyMaterialsWhatsApp() {
+  if (!lastDailySummaryText) {
+    alert("No hay materiales consumidos hoy para enviar.");
+    return;
+  }
+  var waUrl = "https://whatsapp.com" + encodeURIComponent(lastDailySummaryText);
+  window.open(waUrl, "_blank");
+}
+
+// Actualizar el resumen automáticamente cada vez que se abra la Bitácora
+var prevRenderGlobalLogs = renderGlobalLogs;
+renderGlobalLogs = function() {
+  calculateDailyMaterials();
+  prevRenderGlobalLogs();
+};
