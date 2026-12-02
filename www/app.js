@@ -140,6 +140,25 @@ function calcInstallOptical() {
 
 function saveInstallationActa(shareNow) {
   var client = document.getElementById('instClient').value.trim() || "Cliente";
+  var addr = document.getElementById('instAddress').value.trim() || "Sin dirección";
+  var nap = document.getElementById('instNapCode').value.trim() || "NAP-01";
+  var port = document.getElementById('instNapPort').value;
+  var entry = {
+    id: Date.now(),
+    type: "INSTALACIÓN FTTH",
+    date: new Date().toLocaleString(),
+    title: client + " (" + nap + " - " + port + ")",
+    details: "Dirección: " + addr + " | Perfil: " + document.getElementById('instWanProfile').value + " | SN: " + (document.getElementById('instOntSn').value || '-') + " | NAP Out: " + document.getElementById('instNapPower').value + " dBm | Roseta In: " + document.getElementById('instOntPower').value + " dBm | GPS Casa: " + (document.getElementById('instClientGps').value || '-'),
+    photos: installPhotos.filter(function(p) { return p.img; }).map(function(p) { return { title: p.title, img: p.img }; })
+  };
+  appLogs.unshift(entry);
+  localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs));
+  updateLogBadge();
+  if (shareNow) generateSinglePdfAndShare(entry);
+  else alert("Acta guardada en la Bitácora Global.");
+}
+
+  var client = document.getElementById('instClient').value.trim() || "Cliente";
   var nap = document.getElementById('instNapCode').value.trim() || "NAP-01";
   var port = document.getElementById('instNapPort').value;
   var entry = {
@@ -530,15 +549,27 @@ async function shareBinaryFile(fileName, base64Data, mimeType) {
 }
 
 function generateSinglePdfAndShare(entry) {
-  if (!window.jspdf) { alert("Acta guardada. Conecta internet para generar PDF."); return; }
+  if (!window.jspdf) { alert("Error cargando motor PDF. Recompila el APK."); return; }
   var doc = new window.jspdf.jsPDF();
   doc.setFontSize(15); doc.setTextColor(2, 132, 199); doc.text("FIBERHELP - " + entry.type, 14, 18);
-  doc.setFontSize(10); doc.setTextColor(60); doc.text("Fecha: " + entry.date, 14, 25);
-  doc.setFontSize(11); doc.setTextColor(20); doc.text(entry.title, 14, 34);
-  var lines = doc.splitTextToSize(entry.details, 180); doc.text(lines, 14, 42);
+  doc.setFontSize(9.5); doc.setTextColor(80); doc.text("Fecha: " + entry.date, 14, 24);
+  doc.setFontSize(11); doc.setTextColor(20); doc.setFont(undefined, "bold"); doc.text(entry.title, 14, 33);
+  doc.setFont(undefined, "normal"); doc.setFontSize(10);
+  var lines = doc.splitTextToSize(entry.details, 180); doc.text(lines, 14, 41);
+  var y = 44 + (lines.length * 5.5);
+  if (entry.photos && entry.photos.length > 0) {
+    doc.setFont(undefined, "bold"); doc.text("Evidencia Fotográfica:", 14, y); y += 6;
+    var x = 14;
+    entry.photos.forEach(function(p) {
+      if (y > 220) { doc.addPage(); y = 20; x = 14; }
+      try { doc.addImage(p.img, 'JPEG', x, y, 85, 58); doc.setFontSize(8); doc.text(p.title, x, y + 62); } catch (e) {}
+      if (x === 14) { x = 108; } else { x = 14; y += 70; }
+    });
+  }
   var pdfBase64 = doc.output('datauristring').split(',').at(1);
   shareBinaryFile("FiberHelp_" + Date.now() + ".pdf", pdfBase64, "application/pdf");
 }
+
 
 function exportGlobalCsv() {
   if (appLogs.length === 0) { alert("No hay registros."); return; }
