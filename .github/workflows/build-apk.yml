@@ -27,7 +27,7 @@ jobs:
       - name: 4. Instalar Capacitor y librerías locales
         run: |
           echo '{"name":"fiberhelp","version":"1.0.0","private":true}' > package.json
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 leaflet jspdf jszip --legacy-peer-deps
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 leaflet jspdf jszip html5-qrcode --legacy-peer-deps
 
       - name: 5. Copiar librerías y crear proyecto Android
         run: |
@@ -37,12 +37,9 @@ jobs:
           cp node_modules/leaflet/dist/leaflet.css www/leaflet.css
           cp node_modules/jspdf/dist/jspdf.umd.min.js www/jspdf.umd.min.js
           cp node_modules/jszip/dist/jszip.min.js www/jszip.min.js
+          cp node_modules/html5-qrcode/html5-qrcode.min.js www/html5-qrcode.min.js
           npx cap add android
           python3 -c 'p="android/app/src/main/AndroidManifest.xml"; s=open(p).read(); open(p,"w").write(s.replace("<application","<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/><uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/><uses-permission android:name=\"android.permission.CAMERA\"/><application"))'
-          if [ -f "assets/icon.png" ]; then
-            npm install -D @capacitor/assets
-            npx capacitor-assets generate --android || true
-          fi
           npx cap sync android
           mkdir -p android/app/src/main/assets/public
           cp -r www/* android/app/src/main/assets/public/
@@ -50,6 +47,7 @@ jobs:
       - name: 6. Compilar APK con Gradle
         run: |
           cd android
+          sed -i 's/mavenCentral()/maven { url "https:\/\/://googleapis.com\/maven2\/" }\n        mavenCentral()/g' build.gradle
           chmod +x gradlew
           ./gradlew assembleDebug
 
