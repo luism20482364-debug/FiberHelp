@@ -174,7 +174,6 @@ function saveInstallationActa(shareNow) {
   updateLogBadge();
   if (shareNow) generateSinglePdfAndShare(entry);
   else alert("Acta guardada en la Bitácora Global.");
-}
 
 function toggleCustomFault() {
   var v = document.getElementById('fltType').value;
