@@ -372,3 +372,134 @@ document.addEventListener('DOMContentLoaded', function() {
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   window.Capacitor.Plugins.App.addListener('backButton', handleHardwareBack);
 }
+// =========================================================================
+// SISTEMA DE INVENTARIO DE CUADRILLA: STOCK INICIAL -> DESCUENTO -> SALDO
+// =========================================================================
+var dailyStock = { drop: 1000, conn: 20, tens: 20, ros: 10, patch: 10, misc: 50, adss: 2000, susp: 30, ret: 20 };
+
+function loadInitialStock() {
+  try {
+    var saved = JSON.parse(localStorage.getItem('fiberhelp_daily_stock') || 'null');
+    if (saved) dailyStock = saved;
+  } catch (e) {}
+  if (document.getElementById('stkDrop')) {
+    document.getElementById('stkDrop').value = dailyStock.drop;
+    document.getElementById('stkConn').value = dailyStock.conn;
+    document.getElementById('stkTens').value = dailyStock.tens;
+    document.getElementById('stkRos').value = dailyStock.ros;
+    document.getElementById('stkPatch').value = dailyStock.patch;
+    document.getElementById('stkMisc').value = dailyStock.misc;
+    document.getElementById('stkAdss').value = dailyStock.adss;
+    document.getElementById('stkSusp').value = dailyStock.susp;
+    document.getElementById('stkRet').value = dailyStock.ret;
+  }
+}
+
+function saveInitialStock() {
+  dailyStock = {
+    drop: parseFloat(document.getElementById('stkDrop').value) || 0,
+    conn: parseInt(document.getElementById('stkConn').value) || 0,
+    tens: parseInt(document.getElementById('stkTens').value) || 0,
+    ros: parseInt(document.getElementById('stkRos').value) || 0,
+    patch: parseInt(document.getElementById('stkPatch').value) || 0,
+    misc: parseInt(document.getElementById('stkMisc').value) || 0,
+    adss: parseFloat(document.getElementById('stkAdss').value) || 0,
+    susp: parseInt(document.getElementById('stkSusp').value) || 0,
+    ret: parseInt(document.getElementById('stkRet').value) || 0
+  };
+  localStorage.setItem('fiberhelp_daily_stock', JSON.stringify(dailyStock));
+  calculateDailyMaterials();
+  alert("✓ Inventario inicial de jornada guardado.");
+}
+
+// Sobrescribir cálculo diario para mostrar: Recibido | Gastado | Disponible en Camioneta
+calculateDailyMaterials = function() {
+  var box = document.getElementById('dailyMaterialsBox');
+  if (!box) return;
+  loadInitialStock();
+
+  var todayStr = new Date().toLocaleDateString();
+  var used = { dropM: 0, conn: 0, tens: 0, ros: 0, patch: 0, misc: 0, orders: 0 };
+
+  function extractNum(text, regex) {
+    var m = text.match(regex);
+    return m && m.at(1) ? (parseFloat(m.at(1)) || 0) : 0;
+  }
+
+  appLogs.forEach(function(item) {
+    if ((item.date || "").split(",").at(0).trim() === todayStr) {
+      used.orders += 1;
+      var d = item.details || "";
+      used.dropM += extractNum(d, /(\d+(?:\.\d+)?)\s*m\s*Drop/i);
+      used.conn += extractNum(d, /(\d+)\s*Conect\.\s*SC\/APC/i);
+      used.tens += extractNum(d, /(\d+)\s*Tensores/i);
+      used.ros += extractNum(d, /(\d+)\s*Roseta/i);
+      used.patch += extractNum(d, /(\d+)\s*Patchcord/i);
+      used.misc += extractNum(d, /(\d+)\s*Grapas/i) + extractNum(d, /(\d+)\s*Mangas/i);
+    }
+  });
+
+  // Consumo actual en Construcción KMZ (Rutas + Reservas Cocas + Herrajes)
+  var ospRouteM = (typeof kmzRoutes !== 'undefined') ? kmzRoutes.reduce(function(a, r) { return a + r.meters; }, 0) : 0;
+  var ospResM = (typeof kmzNodes !== 'undefined') ? kmzNodes.reduce(function(a, n) { return a + (n.reserveM || 0); }, 0) : 0;
+  var usedAdss = ospRouteM + ospResM;
+  var usedSusp = (typeof kmzNodes !== 'undefined') ? kmzNodes.filter(function(n) { return (n.hardware || "").indexOf("Suspensión") !== -1; }).length : 0;
+  var usedRet = (typeof kmzNodes !== 'undefined') ? (kmzNodes.filter(function(n) { return n.hardware === "Retención Simple"; }).length + (kmzNodes.filter(function(n) { return n.hardware === "Retención Doble"; }).length * 2)) : 0;
+
+  var remDrop = Math.max(0, dailyStock.drop - used.dropM);
+  var remConn = Math.max(0, dailyStock.conn - used.conn);
+  var remTens = Math.max(0, dailyStock.tens - used.tens);
+  var remRos = Math.max(0, dailyStock.ros - used.ros);
+  var remPatch = Math.max(0, dailyStock.patch - used.patch);
+  var remAdss = Math.max(0, dailyStock.adss - usedAdss);
+  var remSusp = Math.max(0, dailyStock.susp - usedSusp);
+  var remRet = Math.max(0, dailyStock.ret - usedRet);
+
+  box.innerHTML =
+    "<div style='margin-bottom:6px; color:#38bdf8;'><strong>Balance FTTH Hoy (" + todayStr + " • " + used.orders + " órdenes):</strong></div>" +
+    "<table class='std-table' style='margin-bottom:10px;'>" +
+      "<tr><th>Material</th><th>Recibido</th><th>Gastado</th><th>Queda</th></tr>" +
+      "<tr><td>Cable Drop</td><td>" + dailyStock.drop + "m</td><td>" + used.dropM + "m</td><td style='color:#10b981; font-weight:bold;'>" + remDrop + "m</td></tr>" +
+      "<tr><td>Conectores</td><td>" + dailyStock.conn + "</td><td>" + used.conn + "</td><td style='color:#10b981; font-weight:bold;'>" + remConn + "</td></tr>" +
+      "<tr><td>Tensores</td><td>" + dailyStock.tens + "</td><td>" + used.tens + "</td><td style='color:#10b981; font-weight:bold;'>" + remTens + "</td></tr>" +
+      "<tr><td>Rosetas</td><td>" + dailyStock.ros + "</td><td>" + used.ros + "</td><td style='color:#10b981; font-weight:bold;'>" + remRos + "</td></tr>" +
+      "<tr><td>Patchcords</td><td>" + dailyStock.patch + "</td><td>" + used.patch + "</td><td style='color:#10b981; font-weight:bold;'>" + remPatch + "</td></tr>" +
+    "</table>" +
+    "<div style='margin-bottom:4px; color:#10b981;'><strong>Balance Construcción Planta Externa (OSP):</strong></div>" +
+    "<table class='std-table'>" +
+      "<tr><th>Insumo Obra</th><th>Recibido</th><th>Gastado</th><th>Queda</th></tr>" +
+      "<tr><td>Fibra ADSS</td><td>" + dailyStock.adss + "m</td><td>" + usedAdss.toFixed(1) + "m</td><td style='color:#38bdf8; font-weight:bold;'>" + remAdss.toFixed(1) + "m</td></tr>" +
+      "<tr><td>H. Suspensión</td><td>" + dailyStock.susp + "</td><td>" + usedSusp + "</td><td style='color:#38bdf8; font-weight:bold;'>" + remSusp + "</td></tr>" +
+      "<tr><td>H. Retención</td><td>" + dailyStock.ret + "</td><td>" + usedRet + "</td><td style='color:#38bdf8; font-weight:bold;'>" + remRet + "</td></tr>" +
+    "</table>";
+
+  lastDailySummaryText =
+    "📦 *BALANCE DE INVENTARIO FIBERHELP (" + todayStr + ")*\n" +
+    "*Órdenes FTTH ejecutadas:* " + used.orders + "\n\n" +
+    "🔌 *ACOMETIDAS FTTH (Gastado / Queda):*\n" +
+    "• Cable Drop: *" + used.dropM + "m* gastados (Quedan *" + remDrop + "m*)\n" +
+    "• Conectores SC/APC: *" + used.conn + "* gastados (Quedan *" + remConn + "*)\n" +
+    "• Tensores: *" + used.tens + "* gastados (Quedan *" + remTens + "*)\n" +
+    "• Rosetas: *" + used.ros + "* gastadas (Quedan *" + remRos + "*)\n" +
+    "• Patchcords: *" + used.patch + "* gastados (Quedan *" + remPatch + "*)\n\n" +
+    "🗺️ *CONSTRUCCIÓN OSP (Gastado / Queda):*\n" +
+    "• Fibra ADSS (+Cocas): *" + usedAdss.toFixed(1) + "m* (Quedan *" + remAdss.toFixed(1) + "m*)\n" +
+    "• Herrajes Suspensión: *" + usedSusp + "* (Quedan *" + remSusp + "*)\n" +
+    "• Herrajes Retención: *" + usedRet + "* (Quedan *" + remRet + "*)";
+};
+
+// Actualizar también el cuadro resumen dentro de Construcción KMZ mostrando saldo de bobina y herrajes
+var origUpdateKmzSummary = updateKmzSummary;
+updateKmzSummary = function() {
+  origUpdateKmzSummary();
+  loadInitialStock();
+  var rM = kmzRoutes.reduce(function(a, r) { return a + r.meters; }, 0);
+  var resM = kmzNodes.reduce(function(a, n) { return a + (n.reserveM || 0); }, 0);
+  var remAdss = Math.max(0, dailyStock.adss - (rM + resM));
+  var box = document.getElementById('kmzSummaryBox');
+  if (box) {
+    box.innerHTML += '<div style="margin-top:4px; padding-top:4px; border-top:1px dashed #334155; color:#f59e0b;"><strong>Saldo Bobina ADSS en Obra:</strong> Quedan <strong>' + remAdss.toFixed(1) + ' m</strong> de ' + dailyStock.adss + ' m recibidos.</div>';
+  }
+};
+
+loadInitialStock();
