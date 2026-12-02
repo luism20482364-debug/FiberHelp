@@ -268,19 +268,35 @@ function getSelectedCableName() {
 
 function initKmzMap() {
   if (typeof L === 'undefined') {
-    document.getElementById('kmzMap').innerHTML = "<div style='padding:25px; text-align:center; color:#94a3b8;'>Requiere internet para cargar imágenes satelitales.</div>";
+    document.getElementById('kmzMap').innerHTML = "<div style='padding:25px; text-align:center; color:#94a3b8;'>Error cargando mapa. Verifica internet.</div>";
     return;
   }
-  if (map) { setTimeout(function() { map.invalidateSize(); }, 200); return; }
-  map = L.map('kmzMap').setView(new Array(10.2345, -66.6590), 16);
-  satLayer = L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', { attribution: 'Satélite' });
-  osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: 'OSM' });
+  if (map) {
+    setTimeout(function() { map.invalidateSize(); }, 250);
+    return;
+  }
+  map = L.map('kmzMap', { zoomControl: true }).setView(new Array(10.2345, -66.6590), 16);
+
+  satLayer = L.tileLayer('https://google.com{x}&y={y}&z={z}', {
+    maxZoom: 21,
+    attribution: 'Satélite Híbrido'
+  });
+  osmLayer = L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: 'Mapa Calles'
+  });
+
   satLayer.addTo(map);
   mapLayersGroup = L.layerGroup().addTo(map);
   map.on('click', onMapClick);
-  centerMapGps(true);
+
+  setTimeout(function() {
+    map.invalidateSize();
+    centerMapGps(true);
+  }, 400);
   updateKmzSummary();
 }
+
 
 function toggleMapLayer() {
   if (!map) return;
