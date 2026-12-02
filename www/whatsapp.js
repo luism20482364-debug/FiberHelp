@@ -339,3 +339,66 @@ generateSinglePdfAndShare = function(entry) {
   var pdfBase64 = doc.output('datauristring').split(',').at(1);
   shareBinaryFile("FiberHelp_" + Date.now() + ".pdf", pdfBase64, "application/pdf");
 };
+var scannerStream = null;
+var scannerTimer = null;
+
+async function startOntScanner() {
+  var modal = document.getElementById('scannerModal');
+  var video = document.getElementById('scannerVideo');
+  var status = document.getElementById('scannerStatus');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("La cámara directa no está disponible. Escribe el serial manualmente.");
+    return;
+  }
+
+  modal.style.display = 'block';
+  status.innerText = "Encendiendo cámara trasera...";
+
+  try {
+    scannerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+    });
+    video.srcObject = scannerStream;
+
+    if ('BarcodeDetector' in window) {
+      var detector = new BarcodeDetector({
+        formats: ['code_128', 'code_39', 'qr_code', 'ean_13', 'data_matrix']
+      });
+      status.innerText = "Enfoca la etiqueta trasera de la ONT...";
+
+      scannerTimer = setInterval(async function() {
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+          try {
+            var barcodes = await detector.detect(video);
+            if (barcodes.length > 0) {
+              var rawCode = barcodes.at(0).rawValue.trim();
+              // Si es un QR largo con varios campos, extraer solo el Serial GPON (12 o 16 caracteres)
+              var snMatch = rawCode.match(/(?:SN|GPON|S\/N)?[:=\s]?([A-Z0-9]{12,16})/i);
+              var finalSn = snMatch ? snMatch.at(1).toUpperCase() : rawCode.toUpperCase();
+
+              document.getElementById('instOntSn').value = finalSn;
+              stopOntScanner();
+              alert("Serial ONT capturado: " + finalSn);
+            }
+          } catch (err) {}
+        }
+      }, 350);
+    } else {
+      status.innerText = "Tu Android no soporta escaneo automático. Lee el código en pantalla y escríbelo.";
+    }
+  } catch (e) {
+    stopOntScanner();
+    alert("No se pudo abrir la cámara. Verifica los permisos de FiberHelp.");
+  }
+}
+
+function stopOntScanner() {
+  if (scannerTimer) { clearInterval(scannerTimer); scannerTimer = null; }
+  if (scannerStream) {
+    scannerStream.getTracks().forEach(function(t) { t.stop(); });
+    scannerStream = null;
+  }
+  var modal = document.getElementById('scannerModal');
+  if (modal) modal.style.display = 'none';
+}
