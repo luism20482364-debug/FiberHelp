@@ -761,3 +761,33 @@ exportAndShareKmz = async function() {
     shareBinaryFile("FiberHelp_AsBuilt_" + new Date().toISOString().slice(0, 10) + ".kml", base64Kml, "application/vnd.google-earth.kml+xml");
   }
 };
+// =========================================================================
+// DIMENSIONAMIENTO OLT Y CAPACIDAD PON (HOMES PASSED -> NAPS -> PUERTOS OLT)
+// =========================================================================
+function calcEngCapacity() {
+  var box = document.getElementById('engCapacityResult');
+  if (!box) return;
+
+  var hp = parseInt(document.getElementById('engHp').value) || 0;
+  var penPct = parseFloat(document.getElementById('engPenPct').value) || 50;
+  var ponRatio = parseInt(document.getElementById('engPonRatio').value) || 64;
+  var napSize = parseInt(document.getElementById('engNapSize').value) || 16;
+  var avgPlan = parseFloat(document.getElementById('engAvgPlan').value) || 200;
+
+  var targetSubs = Math.ceil(hp * (penPct / 100));
+  var napsNeeded = Math.ceil(targetSubs / napSize);
+  var ponPortsNeeded = Math.ceil(targetSubs / ponRatio);
+  var oltCards16 = Math.ceil(ponPortsNeeded / 16);
+
+  // Factor de simultaneidad / oversubscription típico 1:25 para tráfico residencial
+  var peakBwGbps = ((targetSubs * avgPlan) / 25) / 1000;
+
+  box.style.borderLeftColor = "#8b5cf6";
+  box.innerHTML =
+    '<div>Abonados Proyectados: <strong>' + targetSubs + ' clientes</strong> (sobre ' + hp + ' HP)</div>' +
+    '<div>Cajas NAP Requeridas (' + napSize + 'P): <strong style="color:#06b6d4;">' + napsNeeded + ' cajas NAP</strong></div>' +
+    '<div>Puertos PON en OLT (1:' + ponRatio + '): <strong style="color:#10b981;">' + ponPortsNeeded + ' puertos PON</strong> (' + oltCards16 + ' tarjeta(s) de 16P)</div>' +
+    '<div>Capacidad Upstream/Troncal Estimada: <strong>' + peakBwGbps.toFixed(2) + ' Gbps</strong></div>';
+}
+
+calcEngCapacity();
