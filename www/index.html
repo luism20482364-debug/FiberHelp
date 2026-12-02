@@ -156,6 +156,18 @@
       </div>
       <div class="result-box" id="instOpticalResult"></div>
     </div>
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">3.5 Materiales Consumidos en Instalación</h3>
+      <div class="grid-3">
+        <div><label>Conect. SC/APC</label><input type="number" id="matInstConn" value="2" min="0" /></div>
+        <div><label>Tensores/Herrajes</label><input type="number" id="matInstTens" value="2" min="0" /></div>
+        <div><label>Roseta Óptica</label><input type="number" id="matInstRos" value="1" min="0" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Patchcord SC/APC</label><input type="number" id="matInstPatch" value="1" min="0" /></div>
+        <div><label>Precintos / Grapas</label><input type="number" id="matInstStrap" value="6" min="0" /></div>
+      </div>
+    </div>
 
     <div class="card" style="border-top:3px solid #f59e0b;">
       <h3 style="color:#f59e0b;">4. Evidencia Fotográfica</h3>
@@ -223,6 +235,18 @@
       <h3 style="color:#8b5cf6;">3. Hilo TIA-598-C (1-288)</h3>
       <input type="number" id="fltFiberNum" min="1" max="288" value="27" oninput="calcFaultTia()" />
       <div class="result-box" id="fltTiaResult"></div>
+    </div>
+    <div class="card" style="border-top:3px solid #f59e0b;">
+      <h3 style="color:#f59e0b;">3.5 Materiales Usados en Reparación</h3>
+      <div class="grid-3">
+        <div><label>Conect. SC/APC</label><input type="number" id="matFltConn" value="1" min="0" /></div>
+        <div><label>Mangas Fusión</label><input type="number" id="matFltSleeve" value="0" min="0" /></div>
+        <div><label>Tensores</label><input type="number" id="matFltTens" value="0" min="0" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Metros Drop Reemp.</label><input type="number" id="matFltDrop" value="0" min="0" /></div>
+        <div><label>Roseta / Acoplador</label><input type="number" id="matFltRos" value="0" min="0" /></div>
+      </div>
     </div>
 
     <div class="card" style="border-top:3px solid #10b981;">
