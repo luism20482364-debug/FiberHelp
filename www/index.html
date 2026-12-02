@@ -479,6 +479,30 @@
       <button type="button" class="btn btn-emerald" onclick="exportGlobalCsv()">📊 Exportar CSV</button>
       <button type="button" class="btn btn-whatsapp" onclick="exportGlobalPdf()">📄 Exportar PDF</button>
     </div>
+        <div class="card" style="border-top:3px solid #06b6d4; background:#0f172a;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="color:#06b6d4; margin:0;">🚚 Inventario Recibido (Inicio Jornada)</h3>
+        <button type="button" class="btn btn-cyan" style="width:auto; padding:5px 10px; font-size:0.76rem;" onclick="saveInitialStock()">💾 Fijar Stock</button>
+      </div>
+      <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Ingresa el material cargado en unidad hoy (se descontará automáticamente):</div>
+      <div class="grid-3">
+        <div><label>Drop Recibido (m)</label><input type="number" id="stkDrop" value="1000" min="0" /></div>
+        <div><label>Conect. SC/APC</label><input type="number" id="stkConn" value="20" min="0" /></div>
+        <div><label>Tensores</label><input type="number" id="stkTens" value="20" min="0" /></div>
+      </div>
+      <div class="grid-3">
+        <div><label>Rosetas</label><input type="number" id="stkRos" value="10" min="0" /></div>
+        <div><label>Patchcords</label><input type="number" id="stkPatch" value="10" min="0" /></div>
+        <div><label>Mangas / Grapas</label><input type="number" id="stkMisc" value="50" min="0" /></div>
+      </div>
+      <div style="border-top:1px dashed #334155; margin:6px 0; padding-top:6px; font-size:0.75rem; color:#10b981; font-weight:700;">Stock Construcción Planta Externa (OSP):</div>
+      <div class="grid-3">
+        <div><label>Bobina ADSS (m)</label><input type="number" id="stkAdss" value="2000" min="0" /></div>
+        <div><label>Herrajes Susp.</label><input type="number" id="stkSusp" value="30" min="0" /></div>
+        <div><label>Herrajes Reten.</label><input type="number" id="stkRet" value="20" min="0" /></div>
+      </div>
+    </div>
+
         <div class="card" style="border-top:3px solid #f59e0b; background:#162033;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="color:#f59e0b; margin:0;">📦 Resumen de Materiales Gastados Hoy</h3>
