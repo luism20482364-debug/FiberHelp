@@ -44,7 +44,7 @@ jobs:
           mkdir -p android/app/src/main/assets/public
           cp -r www/* android/app/src/main/assets/public/
 
-            - name: 6. Compilar APK con Gradle
+      - name: 6. Compilar APK con Gradle
         run: |
           cd android
           python3 -c 'p="build.gradle"; s=open(p).read(); open(p,"w").write(s.replace("mavenCentral()", "maven { url \"https://googleapis.com\" }\n        mavenCentral()"))'
