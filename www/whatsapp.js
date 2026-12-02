@@ -564,3 +564,88 @@ handleHardwareBack = function() {
     setTimeout(function() { toast.remove(); }, 1800);
   }
 };
+// =========================================================================
+// ALTERNATIVA DEFINITIVA DE MAPA: CARGA SIN BLOQUEO CORS + RADAR GPS EN VIVO
+// =========================================================================
+var userGpsMarker = null;
+
+initKmzMap = function() {
+  var container = document.getElementById('kmzMap');
+  if (!container) return;
+
+  if (typeof L === 'undefined') {
+    container.innerHTML = "<div style='padding:20px; text-align:center; color:#f59e0b;'>Motor de mapa no encontrado en APK.</div>";
+    return;
+  }
+
+  // Asegurar altura explícita en píxeles antes de iniciar Leaflet
+  container.style.height = "320px";
+  container.style.width = "100%";
+
+  if (map) {
+    setTimeout(function() {
+      map.invalidateSize(true);
+    }, 200);
+    return;
+  }
+
+  // Coordenadas por defecto: Santa Teresa del Tuy, Miranda
+  map = L.map('kmzMap', {
+    zoomControl: true,
+    attributionControl: false
+  }).setView(new Array(10.2345, -66.6590), 16);
+
+  // Capa 1: Mapa Callejero Ultra-Rápido CartoDB (Carga en < 1 seg en 3G/4G)
+  osmLayer = L.tileLayer('https://{s}://{z}/{x}/{y}.png', {
+    subdomains: 'abcd',
+    maxZoom: 20
+  });
+
+  // Capa 2: Satélite Esri (Sin crossOrigin para evitar bloqueo en Android WebView)
+  satLayer = L.tileLayer('https://arcgisonline.com{z}/{y}/{x}', {
+    maxZoom: 19
+  });
+
+  // Iniciar con el mapa callejero rápido para visualización inmediata y permitir alternar a Satélite
+  osmLayer.addTo(map);
+  isSatellite = false;
+
+  mapLayersGroup = L.layerGroup().addTo(map);
+  map.on('click', onMapClick);
+
+  setTimeout(function() {
+    map.invalidateSize(true);
+    locateUserOnKmzMap(true);
+  }, 350);
+
+  updateKmzSummary();
+};
+
+function locateUserOnKmzMap(silent) {
+  if (!navigator.geolocation || !map) return;
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+      map.setView(new Array(lat, lng), 18);
+
+      if (userGpsMarker) map.removeLayer(userGpsMarker);
+      userGpsMarker = L.circleMarker(new Array(lat, lng), {
+        radius: 8,
+        fillColor: "#06b6d4",
+        color: "#ffffff",
+        weight: 3,
+        opacity: 1,
+        fillOpacity: 0.9
+      }).addTo(map).bindPopup("<strong>Tu Ubicación GPS Actual</strong><br>" + lat.toFixed(6) + ", " + lng.toFixed(6));
+    },
+    function() {
+      if (!silent) alert("Activa el GPS del teléfono para centrar tu ubicación.");
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+}
+
+centerMapGps = function(silent) {
+  locateUserOnKmzMap(silent);
+};
