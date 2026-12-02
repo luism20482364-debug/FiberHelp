@@ -629,3 +629,135 @@ renderGlobalLogs = function() {
   calculateDailyMaterials();
   prevRenderGlobalLogs();
 };
+// =========================================================================
+// MEJORAS DE PLANTA EXTERNA (OSP) EN CONSTRUCCIÓN KMZ: HERRAJES Y RESERVAS
+// =========================================================================
+onMapClick = function(e) {
+  var lat = e.latlng.lat, lng = e.latlng.lng;
+  var tia = TIA_COLORS.at(activeTiaIdx);
+
+  if (isTracingRoute) {
+    currentRoutePoints.push(new Array(lat, lng));
+    if (currentRoutePolyline) map.removeLayer(currentRoutePolyline);
+    currentRoutePolyline = L.polyline(currentRoutePoints, { color: tia.hex, weight: 4, dashArray: '6,6' }).addTo(map);
+    return;
+  }
+
+  var countSame = kmzNodes.filter(function(n) { return n.type === activeTool; }).length + 1;
+  var defaultName = activeTool + "-" + (countSame < 10 ? "0" + countSame : countSame);
+  var name = prompt("Nombre para " + activeTool + " (Color " + tia.name + "):", defaultName);
+  if (!name) return;
+
+  var poleType = document.getElementById('kmzPoleType') ? document.getElementById('kmzPoleType').value : "Concreto 12m";
+  var hardware = document.getElementById('kmzHardware') ? document.getElementById('kmzHardware').value : "Suspensión (Paso)";
+  var reserveM = document.getElementById('kmzReserveM') ? (parseFloat(document.getElementById('kmzReserveM').value) || 0) : 0;
+
+  kmzNodes.push({
+    id: Date.now(),
+    type: activeTool,
+    name: name,
+    lat: lat,
+    lng: lng,
+    colorIdx: activeTiaIdx,
+    cableType: getSelectedCableName(),
+    fiberCap: document.getElementById('kmzFiberCap').value,
+    poleType: poleType,
+    hardware: hardware,
+    reserveM: reserveM,
+    cert: null
+  });
+
+  // Reiniciar reserva a 0 tras colocar punto para evitar duplicar sin querer
+  if (document.getElementById('kmzReserveM')) document.getElementById('kmzReserveM').value = "0";
+
+  redrawKmzMap();
+  refreshCertSelector();
+};
+
+redrawKmzMap = function() {
+  if (!mapLayersGroup) return;
+  mapLayersGroup.clearLayers();
+
+  kmzRoutes.forEach(function(r) {
+    var tia = TIA_COLORS.at(r.colorIdx);
+    L.polyline(r.points, { color: tia.hex, weight: 5 })
+      .bindPopup('<strong>' + r.name + '</strong><br>Cable: ' + r.cableType + ' (' + r.fiberCap + ')<br>Hilo: ' + tia.name + '<br>Tramo: <strong>' + r.meters.toFixed(1) + ' m</strong>')
+      .addTo(mapLayersGroup);
+  });
+
+  var sz = new Array(26, 26), anc = new Array(13, 13);
+  kmzNodes.forEach(function(n) {
+    var tia = TIA_COLORS.at(n.colorIdx);
+    var resBadge = (n.reserveM && n.reserveM > 0) ? 'R' : n.type.charAt(0);
+    var iconHtml = '<div style="background:' + tia.hex + '; color:' + tia.text + '; border:2px solid #fff; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px; box-shadow:0 2px 6px #000;">' + resBadge + '</div>';
+    var customIcon = L.divIcon({ html: iconHtml, className: '', iconSize: sz, iconAnchor: anc });
+
+    var ospInfo = '<br>Poste: ' + (n.poleType || '-') + '<br>Herraje: ' + (n.hardware || '-') + (n.reserveM > 0 ? '<br><strong>Reserva Coca: ' + n.reserveM + ' m</strong>' : '');
+    var certText = n.cert ? '<br><strong>Certificado:</strong> Entrada ' + n.cert.inputPower + ' dBm' : '';
+
+    L.marker(new Array(n.lat, n.lng), { icon: customIcon })
+      .bindPopup('<strong>' + n.name + '</strong> (' + n.type + ')<br>Hilo: <strong>' + tia.name + '</strong><br>Cable: ' + n.cableType + ospInfo + certText)
+      .addTo(mapLayersGroup);
+  });
+
+  updateKmzSummary();
+};
+
+updateKmzSummary = function() {
+  var naps = kmzNodes.filter(function(n) { return n.type === 'NAP'; }).length;
+  var mufas = kmzNodes.filter(function(n) { return n.type === 'MUFA'; }).length;
+  var postes = kmzNodes.filter(function(n) { return n.type === 'POSTE'; }).length;
+  var routeM = kmzRoutes.reduce(function(acc, r) { return acc + r.meters; }, 0);
+  var reserveTotalM = kmzNodes.reduce(function(acc, n) { return acc + (n.reserveM || 0); }, 0);
+  var realCableM = routeM + reserveTotalM;
+
+  var suspCount = kmzNodes.filter(function(n) { return (n.hardware || "").indexOf("Suspensión") !== -1; }).length;
+  var retSimple = kmzNodes.filter(function(n) { return n.hardware === "Retención Simple"; }).length;
+  var retDoble = kmzNodes.filter(function(n) { return n.hardware === "Retención Doble"; }).length;
+  var totalRetHardware = retSimple + (retDoble * 2);
+
+  document.getElementById('kmzSummaryBox').innerHTML =
+    '<div><strong>Infraestructura:</strong> ' + naps + ' NAPs • ' + mufas + ' Mufas • ' + postes + ' Postes</div>' +
+    '<div><strong>Cable Real:</strong> ' + routeM.toFixed(1) + ' m ruta + <strong>' + reserveTotalM + ' m</strong> reservas = <strong style="color:#10b981;">' + realCableM.toFixed(1) + ' m total</strong></div>' +
+    '<div style="margin-top:3px; color:#38bdf8;"><strong>Herrajes BOM:</strong> ' + suspCount + ' Suspensión • ' + totalRetHardware + ' Retenciones (' + retSimple + ' simple, ' + retDoble + ' doble)</div>';
+};
+
+exportAndShareKmz = async function() {
+  if (kmzNodes.length === 0 && kmzRoutes.length === 0) { alert("Agrega puntos o rutas primero."); return; }
+
+  var stylesKml = TIA_COLORS.map(function(c, idx) {
+    return '<Style id="tia_' + idx + '"><IconStyle><color>' + c.kml + '</color><scale>1.2</scale><Icon><href>http://google.com</href></Icon></IconStyle><LineStyle><color>' + c.kml + '</color><width>4</width></LineStyle></Style>';
+  }).join('');
+
+  var placemarksKml = '';
+  kmzNodes.forEach(function(n) {
+    var tia = TIA_COLORS.at(n.colorIdx);
+    var certHtml = n.cert ? '<br/><b>Entrada Óptica:</b> ' + n.cert.inputPower + ' dBm<br/>' + n.cert.ports.map(function(p) { return 'P' + p.port + ': ' + p.val + ' dBm'; }).join(' | ') : '';
+    placemarksKml += '<Placemark><name>' + n.name + '</name><styleUrl>#tia_' + n.colorIdx + '</styleUrl><description><![CDATA[' +
+      '<b>Elemento:</b> ' + n.type + '<br/>' +
+      '<b>Hilo TIA:</b> ' + tia.name + '<br/>' +
+      '<b>Cable:</b> ' + n.cableType + ' (' + n.fiberCap + ')<br/>' +
+      '<b>Estructura:</b> ' + (n.poleType || '-') + '<br/>' +
+      '<b>Herraje:</b> ' + (n.hardware || '-') + '<br/>' +
+      '<b>Reserva Coca:</b> ' + (n.reserveM || 0) + ' metros' +
+      certHtml + ']]></description><Point><coordinates>' + n.lng + ',' + n.lat + ',0</coordinates></Point></Placemark>';
+  });
+
+  kmzRoutes.forEach(function(r) {
+    var tia = TIA_COLORS.at(r.colorIdx);
+    var coords = r.points.map(function(pt) { return pt.at(1) + ',' + pt.at(0) + ',0'; }).join(' ');
+    placemarksKml += '<Placemark><name>' + r.name + ' (' + r.meters.toFixed(1) + ' m)</name><styleUrl>#tia_' + r.colorIdx + '</styleUrl><description><![CDATA[<b>Cable:</b> ' + r.cableType + ' (' + r.fiberCap + ')<br/><b>Hilo:</b> ' + tia.name + '<br/><b>Longitud Tramo:</b> ' + r.meters.toFixed(1) + ' m]]></description><LineString><tessellate>1</tessellate><coordinates>' + coords + '</coordinates></LineString></Placemark>';
+  });
+
+  var kmlString = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://opengis.net"><Document><name>FiberHelp_AsBuilt_FTTH</name>' + stylesKml + placemarksKml + '</Document></kml>';
+
+  if (typeof JSZip !== 'undefined') {
+    var zip = new JSZip();
+    zip.file("doc.kml", kmlString);
+    var base64Kmz = await zip.generateAsync({ type: "base64" });
+    shareBinaryFile("FiberHelp_AsBuilt_" + new Date().toISOString().slice(0, 10) + ".kmz", base64Kmz, "application/vnd.google-earth.kmz");
+  } else {
+    var base64Kml = btoa(unescape(encodeURIComponent(kmlString)));
+    shareBinaryFile("FiberHelp_AsBuilt_" + new Date().toISOString().slice(0, 10) + ".kml", base64Kml, "application/vnd.google-earth.kml+xml");
+  }
+};
