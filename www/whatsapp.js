@@ -649,3 +649,84 @@ function locateUserOnKmzMap(silent) {
 centerMapGps = function(silent) {
   locateUserOnKmzMap(silent);
 };
+// =========================================================================
+// REPARACIÓN DE FONDO DE MAPA: SERVIDOR SIN BLOQUEO + MALLA OFFLINE
+// =========================================================================
+(function injectLeafletFixCss() {
+  var st = document.createElement('style');
+  st.innerHTML = ".leaflet-tile-container img, .leaflet-tile { visibility: visible !important; opacity: 1 !important; max-width: none !important; max-height: none !important; }";
+  document.head.appendChild(st);
+})();
+
+initKmzMap = function() {
+  var container = document.getElementById('kmzMap');
+  if (!container || typeof L === 'undefined') return;
+  container.style.height = "320px";
+  container.style.width = "100%";
+
+  if (map) {
+    setTimeout(function() { map.invalidateSize(true); }, 200);
+    return;
+  }
+
+  map = L.map('kmzMap', { zoomControl: true, attributionControl: false }).setView(new Array(10.2345, -66.6590), 16);
+
+  // 1. Malla cartográfica instantánea (nunca deja el fondo vacío)
+  var GridCanvas = L.GridLayer.extend({
+    createTile: function(coords) {
+      var tile = document.createElement('canvas');
+      var size = this.getTileSize();
+      tile.width = size.x; tile.height = size.y;
+      var ctx = tile.getContext('2d');
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(0, 0, size.x, size.y);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(0, 0, size.x, size.y);
+      ctx.fillStyle = "#334155";
+      ctx.font = "10px monospace";
+      ctx.fillText("Z" + coords.z + " [" + coords.x + "," + coords.y + "]", 8, 16);
+      return tile;
+    }
+  });
+  new GridCanvas({ zIndex: 1 }).addTo(map);
+
+  // 2. Mapa Calles / Híbrido compatible con Android WebView
+  osmLayer = L.tileLayer('https://google.com{x}&y={y}&z={z}', {
+    maxZoom: 20,
+    zIndex: 2
+  });
+
+  // 3. Satélite Híbrido (Calles + Fotos Aéreas)
+  satLayer = L.tileLayer('https://google.com{x}&y={y}&z={z}', {
+    maxZoom: 20,
+    zIndex: 2
+  });
+
+  // Si un servidor falla, cambiar automáticamente a ArcGIS
+  osmLayer.on('tileerror', function() {
+    if (!osmLayer._switched) {
+      osmLayer._switched = true;
+      osmLayer.setUrl('https://arcgisonline.com{z}/{y}/{x}');
+    }
+  });
+  satLayer.on('tileerror', function() {
+    if (!satLayer._switched) {
+      satLayer._switched = true;
+      satLayer.setUrl('https://arcgisonline.com{z}/{y}/{x}');
+    }
+  });
+
+  satLayer.addTo(map);
+  isSatellite = true;
+
+  mapLayersGroup = L.layerGroup().addTo(map);
+  map.on('click', onMapClick);
+
+  setTimeout(function() {
+    map.invalidateSize(true);
+    locateUserOnKmzMap(true);
+  }, 350);
+
+  updateKmzSummary();
+};
