@@ -503,3 +503,64 @@ updateKmzSummary = function() {
 };
 
 loadInitialStock();
+// =========================================================================
+// HISTORIAL PASO A PASO PARA EL BOTÓN ATRÁS DE ANDROID EN TODOS LOS MÓDULOS
+// =========================================================================
+var navStack = ['home'];
+
+var baseOpenView = openView;
+openView = function(viewName) {
+  baseOpenView(viewName);
+  if (viewName === 'home') {
+    navStack = ['home'];
+  } else if (navStack.at(navStack.length - 1) !== viewName) {
+    navStack.push(viewName);
+  }
+};
+
+handleHardwareBack = function() {
+  // 1. Cerrar escáner si está abierto
+  var scanner = document.getElementById('scannerModal');
+  if (scanner && scanner.style.display !== 'none') {
+    stopOntScanner();
+    return;
+  }
+
+  // 2. Cerrar vista previa si está abierta
+  var preview = document.getElementById('previewModal');
+  if (preview && preview.style.display === 'block') {
+    closePreviewModal();
+    return;
+  }
+
+  // 3. Detectar la pantalla activa real en el DOM
+  var activeEl = document.querySelector('.view-screen.active');
+  var activeId = activeEl ? activeEl.id.replace('view-', '') : 'home';
+
+  if (activeId !== 'home') {
+    if (navStack.length > 1) {
+      navStack.pop();
+      var prevScreen = navStack.at(navStack.length - 1) || 'home';
+      baseOpenView(prevScreen);
+    } else {
+      navStack = ['home'];
+      baseOpenView('home');
+    }
+    return;
+  }
+
+  // 4. Si ya estamos en Inicio, pedir doble toque para salir
+  var now = Date.now();
+  if (now - lastBackPressTime < 2000) {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.exitApp();
+    }
+  } else {
+    lastBackPressTime = now;
+    var toast = document.createElement('div');
+    toast.innerText = "Presiona Atrás de nuevo para salir de FiberHelp";
+    toast.style.cssText = "position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1e293b; color:#f8fafc; border:1px solid #06b6d4; padding:10px 18px; border-radius:20px; font-size:0.82rem; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.5);";
+    document.body.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 1800);
+  }
+};
