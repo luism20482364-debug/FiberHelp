@@ -3,19 +3,21 @@ async function autoFillFaultFromWhatsApp() {
   if (navigator.clipboard && navigator.clipboard.readText) {
     try { rawText = await navigator.clipboard.readText(); } catch (e) {}
   }
-  var userInput = prompt("Revisa o pega aquí el reporte de WhatsApp:", rawText || "");
+  var userInput = prompt("Pega aquí el ticket de soporte de WhatsApp:", rawText || "");
   if (!userInput) return;
 
-  // Limpiar asteriscos de negrita de WhatsApp (*) y caracteres raros
+  // Limpiar asteriscos, viñetas iniciales (., -, *) y espacios dobles
   var clean = userInput.replace(/\*/g, "").replace(/\r/g, "");
-  var lines = clean.split("\n");
+  var lines = clean.split("\n").map(function(l) {
+    return l.replace(/^[\s\.\-\•\*\:]+/, "").trim();
+  });
 
   function findValue(keywords) {
     for (var i = 0; i < lines.length; i++) {
-      var line = lines.at(i).trim();
+      var line = lines.at(i);
       for (var k = 0; k < keywords.length; k++) {
         var kw = keywords.at(k);
-        var regex = new RegExp(kw + "\\s*[:=-]?\\s*(.+)", "i");
+        var regex = new RegExp("^" + kw + "\\s*[:=-]?\\s*(.+)", "i");
         var match = line.match(regex);
         if (match && match.at(1)) return match.at(1).trim();
       }
@@ -23,12 +25,12 @@ async function autoFillFaultFromWhatsApp() {
     return "";
   }
 
-  var ticket = findValue(["ticket", "reporte", "caso", "orden", "n°", "nro", "#"]);
-  var client = findValue(["cliente", "titular", "abonado", "nombre", "usuario"]);
-  var phone = findValue(["teléfono", "telefono", "telf", "tlf", "cel", "celular", "contacto", "número", "numero"]);
-  var address = findValue(["dirección", "direccion", "dir", "ubicación", "ubicacion", "sector", "domicilio"]);
+  var ticket = findValue(["n° ticket", "nro ticket", "ticket", "reporte", "caso", "orden"]);
+  var client = findValue(["nombre", "cliente", "titular", "abonado", "usuario"]);
+  var phone = findValue(["teléfono", "telefono", "telf", "tlf", "cel", "celular", "contacto"]);
+  var address = findValue(["ubicación", "ubicacion", "dirección", "direccion", "dir", "sector", "domicilio"]);
   var ref = findValue(["referencia", "ref", "punto de referencia", "cerca de"]);
-  var fault = findValue(["falla", "motivo", "problema", "avería", "averia", "reporta", "síntoma", "sintoma", "detalle"]);
+  var fault = findValue(["tipo de falla", "falla", "motivo", "problema", "avería", "averia", "reporta"]);
 
   if (ticket) document.getElementById('fltTicket').value = ticket.replace(/^#/, "");
   if (client) document.getElementById('fltClient').value = client;
@@ -58,5 +60,5 @@ async function autoFillFaultFromWhatsApp() {
       document.getElementById('fltCustomDesc').value = fault;
     }
   }
-  alert("¡Reporte procesado! Verifica los campos rellenados.");
+  alert("¡Ticket #" + (ticket || "") + " cargado correctamente!");
 }
