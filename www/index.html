@@ -6,89 +6,33 @@
   <title>FiberHelp - Suite Integral de Fibra Óptica</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      margin: 0; background: #070d19; color: #f8fafc;
-      padding-bottom: 40px;
-    }
+    body { margin: 0; background: #070d19; color: #f8fafc; padding-bottom: 40px; }
     .view-screen { display: none; }
     .view-screen.active { display: block; }
-
-    .topbar {
-      background: #020617; padding: 12px 14px; border-bottom: 1px solid #1e293b;
-      display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 1000;
-    }
-    .btn-back {
-      background: #1e293b; color: #f8fafc; border: 1px solid #334155;
-      padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
+    .topbar { background: #020617; padding: 12px 14px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
+    .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .topbar h2 { margin: 0; font-size: 1rem; color: #fff; }
-    .badge-pill {
-      font-size: 0.7rem; font-weight: 800; padding: 4px 9px;
-      border-radius: 20px; text-transform: uppercase; color: #020617;
-    }
-
+    .badge-pill { font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 20px; text-transform: uppercase; color: #020617; }
     .container { max-width: 680px; margin: auto; padding: 14px; }
-
     .home-header { text-align: center; padding: 20px 14px 8px; }
-    .logo-box {
-      width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 20px;
-      background: linear-gradient(135deg, #e2edf8, #bdd5ec);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
-    }
-    .gps-chip {
-      display: inline-block; background: rgba(16, 185, 129, 0.15);
-      border: 1px solid #10b981; color: #10b981; padding: 4px 12px;
-      border-radius: 20px; font-size: 0.76rem; font-weight: 700; margin-top: 6px;
-    }
-    .hub-title {
-      text-align: center; font-size: 1.05rem; font-weight: 700; margin: 14px 0; color: #e2e8f0;
-    }
-    .mission-card {
-      background: #0f172a; border-radius: 14px; padding: 15px;
-      margin-bottom: 12px; display: flex; align-items: center; gap: 14px;
-      cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-    }
-    .mission-icon {
-      width: 48px; height: 48px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.45rem; flex-shrink: 0;
-    }
+    .logo-box { width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 20px; background: linear-gradient(135deg, #e2edf8, #bdd5ec); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35); }
+    .gps-chip { display: inline-block; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; margin-top: 6px; }
+    .hub-title { text-align: center; font-size: 1.05rem; font-weight: 700; margin: 14px 0; color: #e2e8f0; }
+    .mission-card { background: #0f172a; border-radius: 14px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+    .mission-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; flex-shrink: 0; }
     .mission-card h3 { margin: 0 0 4px; font-size: 0.98rem; color: #fff; }
     .mission-card p { margin: 0; font-size: 0.77rem; color: #94a3b8; line-height: 1.35; }
-
     .m-install { border: 1.5px solid #06b6d4; background: linear-gradient(145deg, #0f172a, #082f49); }
-    .m-install .mission-icon { background: rgba(6, 182, 212, 0.2); }
-
     .m-faults { border: 1.5px solid #f97316; background: linear-gradient(145deg, #0f172a, #431407); }
-    .m-faults .mission-icon { background: rgba(249, 115, 22, 0.2); }
-
     .m-kmz { border: 1.5px solid #10b981; background: linear-gradient(145deg, #0f172a, #064e3b); }
-    .m-kmz .mission-icon { background: rgba(16, 185, 129, 0.2); }
-
     .m-eng { border: 1.5px solid #8b5cf6; background: linear-gradient(145deg, #0f172a, #2e1065); }
-    .m-eng .mission-icon { background: rgba(139, 92, 246, 0.2); }
-
-    .card {
-      background: #0f172a; border: 1px solid #1e293b;
-      border-radius: 13px; padding: 15px; margin-bottom: 14px;
-    }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 13px; padding: 15px; margin-bottom: 14px; }
     .card h3 { margin: 0 0 11px; font-size: 0.96rem; }
     label { display: block; font-size: 0.77rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
-    input, select {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid #334155; background: #162033;
-      color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px;
-    }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #162033; color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-
-    .btn {
-      width: 100%; padding: 10px 12px; border: none; border-radius: 8px;
-      font-weight: 700; font-size: 0.86rem; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
+    .btn { width: 100%; padding: 10px 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-cyan { background: #06b6d4; color: #020617; }
     .btn-emerald { background: #10b981; color: #020617; }
     .btn-orange { background: #f97316; color: #fff; }
@@ -97,355 +41,79 @@
     .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
     .btn-whatsapp { background: #25D366; color: #020617; }
     .btn-rose { background: #f43f5e; color: #fff; width: auto; padding: 5px 10px; font-size: 0.75rem; }
-
-    .result-box {
-      background: #162033; border-left: 4px solid #06b6d4;
-      padding: 11px; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; margin-top: 6px;
-    }
-    .pill-status {
-      display: inline-block; padding: 4px 9px; border-radius: 6px;
-      font-size: 0.74rem; font-weight: 800; margin-top: 6px; color: #020617;
-    }
-
+    .result-box { background: #162033; border-left: 4px solid #06b6d4; padding: 11px; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; margin-top: 6px; }
+    .pill-status { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; margin-top: 6px; color: #020617; }
     .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; }
-    .photo-slot {
-      background: #162033; border: 1px solid #334155;
-      border-radius: 9px; padding: 7px; text-align: center; position: relative;
-    }
+    .photo-slot { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 7px; text-align: center; position: relative; }
     .photo-slot img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 5px; }
-    .photo-empty {
-      height: 90px; background: #090f1d; border-radius: 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: #94a3b8; font-size: 0.74rem; margin-bottom: 5px; cursor: pointer;
-    }
-    .del-photo {
-      position: absolute; top: 4px; right: 4px; background: #f43f5e;
-      color: #fff; border: none; border-radius: 50%; width: 21px; height: 21px; font-weight: bold; cursor: pointer;
-    }
-
-    .check-item {
-      display: flex; align-items: center; gap: 9px; background: #162033;
-      padding: 9px 11px; border-radius: 8px; margin-bottom: 7px; font-size: 0.84rem;
-    }
+    .photo-empty { height: 90px; background: #090f1d; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.74rem; margin-bottom: 5px; cursor: pointer; }
+    .del-photo { position: absolute; top: 4px; right: 4px; background: #f43f5e; color: #fff; border: none; border-radius: 50%; width: 21px; height: 21px; font-weight: bold; cursor: pointer; }
+    .check-item { display: flex; align-items: center; gap: 9px; background: #162033; padding: 9px 11px; border-radius: 8px; margin-bottom: 7px; font-size: 0.84rem; }
     .check-item input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #10b981; }
-
-    .tia-palette {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px;
-    }
-    .tia-btn {
-      border: 2px solid transparent; border-radius: 8px; padding: 6px 2px;
-      font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer;
-    }
+    .tia-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tia-btn { border: 2px solid transparent; border-radius: 8px; padding: 6px 2px; font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer; }
     .tia-btn.selected { border-color: #fff; transform: scale(1.06); }
-
-    #kmzMap {
-      height: 300px; width: 100%; border-radius: 10px; border: 1px solid #334155;
-      margin-bottom: 10px; z-index: 1; background: #162033;
-    }
-
+    #kmzMap { height: 300px; width: 100%; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px; z-index: 1; background: #162033; }
     table.std-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
     table.std-table th, table.std-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
     table.std-table th { background: #1e293b; color: #06b6d4; }
-
-    .log-item {
-      background: #162033; border: 1px solid #334155;
-      border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; line-height: 1.45;
-    }
+    .log-item { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; line-height: 1.45; }
   </style>
 </head>
 <body>
 
 <input type="file" id="globalCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoCaptured(event)" />
 
-<!-- PANTALLA PRINCIPAL -->
 <div id="view-home" class="view-screen active">
   <div class="home-header">
-    <div class="logo-box">
-      <span style="font-size:2.4rem; font-weight:900; color:#0f294a; font-style:italic;">F</span>
-    </div>
+    <div class="logo-box"><span style="font-size:2.4rem; font-weight:900; color:#0f294a; font-style:italic;">F</span></div>
     <h1 style="margin:4px 0 2px; font-size:1.45rem; letter-spacing:1px;">FIBERHELP</h1>
     <div style="font-size:0.8rem; color:#94a3b8;">Suite Integral de Fibra Óptica</div>
     <div class="gps-chip">● GPS Listo para Campo</div>
   </div>
-
   <div class="container">
     <div class="hub-title">¿Qué operación vas a realizar hoy?</div>
-
     <div class="mission-card m-install" onclick="openView('install')">
       <div class="mission-icon">🔌</div>
-      <div>
-        <h3>Instalación FTTH / Acometidas</h3>
-        <p>Puerto NAP, potencia OPM, perfil WAN (PPPoE / IP Estática), GPS, fotos y Acta PDF.</p>
-      </div>
+      <div><h3>Instalación FTTH / Acometidas</h3><p>Puerto NAP, potencia OPM, perfil WAN (PPPoE / IP Estática), GPS, fotos y Acta PDF.</p></div>
     </div>
-
     <div class="mission-card m-faults" onclick="openView('faults')">
       <div class="mission-icon">🛠️</div>
-      <div>
-        <h3>Resolución de Fallas / Soporte</h3>
-        <p>Intermitencia, sin servicio, luz LED LOS, atenuación, cortes OTDR y colores TIA.</p>
-      </div>
+      <div><h3>Resolución de Fallas / Soporte</h3><p>Intermitencia, sin servicio, luz LED LOS, atenuación, cortes OTDR y colores TIA.</p></div>
     </div>
-
     <div class="mission-card m-kmz" onclick="openView('kmz')">
       <div class="mission-icon">🗺️</div>
-      <div>
-        <h3>Despliegue y Construcción KMZ</h3>
-        <p>Mapa satelital, colores TIA para NAP/rutas, tipo de cable, certificación y archivo .KMZ.</p>
-      </div>
+      <div><h3>Despliegue y Construcción KMZ</h3><p>Mapa satelital, colores TIA para NAP/rutas, tipo de cable, certificación y archivo .KMZ.</p></div>
     </div>
-
     <div class="mission-card m-eng" onclick="openView('eng')">
       <div class="mission-icon">📐</div>
-      <div>
-        <h3>Ingeniería y Diseño de Red</h3>
-        <p>Presupuesto óptico PON, vanos/flecha ADSS, tabla ITU-T, OTDR y conversor dBm/mW.</p>
-      </div>
+      <div><h3>Ingeniería y Diseño de Red</h3><p>Presupuesto óptico PON, vanos/flecha ADSS, tabla ITU-T, OTDR y conversor dBm/mW.</p></div>
     </div>
-
     <button type="button" class="btn btn-dark" style="margin-top:6px; padding:13px;" onclick="openView('logs')">
       📂 Bitácora Global y Reportes Guardados (<span id="globalLogCount">0</span>)
     </button>
   </div>
 </div>
 
-<!-- MÓDULO A: INSTALACIÓN -->
 <div id="view-install" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Instalación FTTH</h2>
     <span class="badge-pill" style="background:#06b6d4;">Técnico</span>
   </div>
-
   <div class="container">
     <div class="card" style="border-top:3px solid #06b6d4;">
       <h3 style="color:#06b6d4;">1. Punto de Conexión (Caja NAP)</h3>
       <div class="grid-2">
-        <div>
-          <label>Código Caja NAP / CTO</label>
-          <input type="text" id="instNapCode" placeholder="Ej. NAP-04-NORTE" />
-        </div>
-        <div>
-          <label>Puerto Seleccionado</label>
-          <select id="instNapPort">
-            <option>Puerto 1</option><option>Puerto 2</option><option>Puerto 3</option><option>Puerto 4</option>
-            <option>Puerto 5</option><option>Puerto 6</option><option>Puerto 7</option><option>Puerto 8</option>
-            <option>Puerto 9</option><option>Puerto 10</option><option>Puerto 11</option><option>Puerto 12</option>
-            <option>Puerto 13</option><option>Puerto 14</option><option>Puerto 15</option><option>Puerto 16</option>
-          </select>
-        </div>
+        <div><label>Código Caja NAP</label><input type="text" id="instNapCode" placeholder="Ej. NAP-04" /></div>
+        <div><label>Puerto</label><select id="instNapPort"><option>Puerto 1</option><option>Puerto 2</option><option>Puerto 3</option><option>Puerto 4</option><option>Puerto 5</option><option>Puerto 6</option><option>Puerto 7</option><option>Puerto 8</option><option>Puerto 9</option><option>Puerto 10</option><option>Puerto 11</option><option>Puerto 12</option><option>Puerto 13</option><option>Puerto 14</option><option>Puerto 15</option><option>Puerto 16</option></select></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label>Potencia Salida Puerto (dBm)</label>
-          <input type="number" id="instNapPower" step="0.01" value="-16.40" oninput="calcInstallOptical()" />
-        </div>
-        <div>
-          <label>N° Precinto Seguridad</label>
-          <input type="text" id="instSeal" placeholder="Ej. PRC-88412" />
-        </div>
+        <div><label>Potencia Salida (dBm)</label><input type="number" id="instNapPower" step="0.01" value="-16.40" oninput="calcInstallOptical()" /></div>
+        <div><label>N° Precinto</label><input type="text" id="instSeal" placeholder="PRC-88412" /></div>
       </div>
-      <label>Coordenadas GPS de la Caja NAP</label>
+      <label>GPS Caja NAP</label>
       <div class="grid-2">
         <input type="text" id="instNapGps" placeholder="Lat, Lon" readonly />
         <button type="button" class="btn btn-cyan" onclick="fillGps('instNapGps')">📍 Capturar GPS NAP</button>
       </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #8b5cf6;">
-      <h3 style="color:#8b5cf6;">2. Datos del Abonado y Perfil WAN</h3>
-      <div class="grid-2">
-        <div>
-          <label>Nombre y Apellido Titular</label>
-          <input type="text" id="instClient" placeholder="Ej. Carlos Mendoza" />
-        </div>
-        <div>
-          <label>Cédula / Contrato</label>
-          <input type="text" id="instDoc" placeholder="Ej. V-18.452.910" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div>
-          <label>Serial ONT (GPON SN)</label>
-          <input type="text" id="instOntSn" placeholder="Ej. HWTC48A92B1C" />
-        </div>
-        <div>
-          <label>Plan Contratado</label>
-          <input type="text" id="instPlan" placeholder="Ej. 300 Mbps" />
-        </div>
-      </div>
-      <label>Perfil de Configuración (Protocolo)</label>
-      <select id="instWanProfile" onchange="renderInstallWanFields()">
-        <option value="PPPoE">PPPoE (Usuario / Contraseña + VLAN)</option>
-        <option value="IP Estática">IP Estática (IP / Máscara / Gateway)</option>
-        <option value="DHCP / IPoE">DHCP / IPoE Automático</option>
-        <option value="Bridge">Bridge (Modo Puente)</option>
-        <option value="TR-069 / OMCI">TR-069 / OMCI Provisioning</option>
-      </select>
-      <div id="instWanExtra"></div>
-
-      <label>Coordenadas GPS del Domicilio</label>
-      <div class="grid-2">
-        <input type="text" id="instClientGps" placeholder="Lat, Lon" readonly />
-        <button type="button" class="btn btn-violet" onclick="fillGps('instClientGps')">🏠 Capturar GPS Casa</button>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">3. Certificación Óptica en Roseta (OPM)</h3>
-      <div class="grid-2">
-        <div>
-          <label>Potencia Llegada Roseta (dBm)</label>
-          <input type="number" id="instOntPower" step="0.01" value="-17.15" oninput="calcInstallOptical()" />
-        </div>
-        <div>
-          <label>Metros Cable Drop Usados</label>
-          <input type="number" id="instDropMeters" value="85" />
-        </div>
-      </div>
-      <div class="result-box" id="instOpticalResult"></div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #f59e0b;">
-      <h3 style="color:#f59e0b;">4. Evidencia Fotográfica (4 Obligatorias + Extras)</h3>
-      <div class="photo-grid" id="instPhotoGrid"></div>
-      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto('install')">
-        ➕ Agregar Fotografía Adicional
-      </button>
-    </div>
-
-    <div class="grid-2">
-      <button type="button" class="btn btn-emerald" onclick="saveInstallationActa(false)">💾 Guardar Acta</button>
-      <button type="button" class="btn btn-whatsapp" onclick="saveInstallationActa(true)">📤 Generar PDF y Enviar</button>
-    </div>
-  </div>
-</div>
-
-<!-- MÓDULO B: FALLAS -->
-<div id="view-faults" class="view-screen">
-  <div class="topbar">
-    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
-    <h2>Resolución de Fallas</h2>
-    <span class="badge-pill" style="background:#f97316; color:#fff;">Soporte</span>
-  </div>
-
-  <div class="container">
-    <div class="card" style="border-top:3px solid #f97316;">
-      <h3 style="color:#f97316;">0. Datos del Ticket y Falla Reportada</h3>
-      <div class="grid-2">
-        <div>
-          <label>N° Ticket / Reporte</label>
-          <input type="text" id="fltTicket" placeholder="Ej. TCK-8492" />
-        </div>
-        <div>
-          <label>Teléfono Contacto</label>
-          <input type="tel" id="fltPhone" placeholder="Ej. 0412-5559876" />
-        </div>
-      </div>
-      <label>Nombre y Apellido del Titular</label>
-      <input type="text" id="fltClient" placeholder="Ej. María Fernanda Rojas" />
-      <label>Dirección de Domicilio</label>
-      <input type="text" id="fltAddress" placeholder="Ej. Av. Bolívar, Casa 14" />
-      <label>Punto de Referencia</label>
-      <input type="text" id="fltRef" placeholder="Ej. Frente a panadería" />
-      <div class="grid-2">
-        <div>
-          <label>Perfil de Instalación</label>
-          <select id="fltProfile" onchange="renderFaultChecklist()">
-            <option value="PPPoE">PPPoE</option>
-            <option value="IP Estática">IP Estática</option>
-            <option value="DHCP / IPoE">DHCP / IPoE</option>
-            <option value="Bridge">Bridge</option>
-          </select>
-        </div>
-        <div>
-          <label>Tipo de Falla Reportada</label>
-          <select id="fltType" onchange="toggleCustomFault()">
-            <option value="Sin servicio (LED LOS rojo)">Sin servicio (LED LOS rojo)</option>
-            <option value="Intermitencia / Cortes">Intermitencia / Cortes</option>
-            <option value="Navegación lenta / Alta atenuación">Navegación lenta / Alta atenuación</option>
-            <option value="ONT encendida sin internet (Lógica)">ONT encendida sin internet</option>
-            <option value="Cable drop roto / Caído">Cable drop roto / Caído</option>
-            <option value="Personalizada">Personalizada (Escribir motivo)</option>
-          </select>
-        </div>
-      </div>
-      <div id="fltCustomBox" style="display:none;">
-        <label>Descripción Personalizada de la Falla</label>
-        <input type="text" id="fltCustomDesc" placeholder="Escribe el síntoma o reporte específico..." />
-      </div>
-      <div class="grid-2">
-        <input type="text" id="fltGps" placeholder="GPS Punto Falla" readonly />
-        <button type="button" class="btn btn-orange" onclick="fillGps('fltGps')">📍 Capturar GPS Falla</button>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #f43f5e;">
-      <h3 style="color:#f43f5e;">1. Diagnóstico Comparativo OPM</h3>
-      <div class="grid-2">
-        <div>
-          <label>Potencia Referencia NAP (dBm)</label>
-          <input type="number" id="fltRefPower" step="0.01" value="-16.50" oninput="calcFaultOpm()" />
-        </div>
-        <div>
-          <label>Potencia Medida Falla (dBm)</label>
-          <input type="number" id="fltMeasPower" step="0.01" value="-24.10" oninput="calcFaultOpm()" />
-        </div>
-      </div>
-      <div class="result-box" id="fltOpmResult"></div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #06b6d4;">
-      <h3 style="color:#06b6d4;">2. Localizador Físico de Corte (OTDR)</h3>
-      <div class="grid-3">
-        <div>
-          <label>OTDR (m)</label>
-          <input type="number" id="fltOtdrDist" value="1420" oninput="calcFaultOtdr()" />
-        </div>
-        <div>
-          <label>Holgura (%)</label>
-          <input type="number" id="fltHelix" step="0.1" value="1.2" oninput="calcFaultOtdr()" />
-        </div>
-        <div>
-          <label>Cocas (m total)</label>
-          <input type="number" id="fltLoopsM" value="75" oninput="calcFaultOtdr()" />
-        </div>
-      </div>
-      <div class="result-box" id="fltOtdrResult"></div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #8b5cf6;">
-      <h3 style="color:#8b5cf6;">3. Identificador Hilo Afectado (TIA-598-C)</h3>
-      <label>Número de Hilo (1 - 288)</label>
-      <input type="number" id="fltFiberNum" min="1" max="288" value="27" oninput="calcFaultTia()" />
-      <div class="result-box" id="fltTiaResult"></div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">4. Checklist de Verificación y Evidencia</h3>
-      <div id="fltChecklistBox"></div>
-      <div class="photo-grid" id="fltPhotoGrid" style="margin-top:10px;"></div>
-      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto('fault')">
-        ➕ Agregar Foto Adicional
-      </button>
-    </div>
-
-    <div class="grid-2">
-      <button type="button" class="btn btn-emerald" onclick="saveFaultReport(false)">💾 Guardar Ticket</button>
-      <button type="button" class="btn btn-whatsapp" onclick="saveFaultReport(true)">📤 Reporte PDF / WhatsApp</button>
-    </div>
-  </div>
-</div>
-
-<!-- MÓDULO C: CONSTRUCCIÓN Y MAPA KMZ -->
-<div id="view-kmz" class="view-screen">
-  <div class="topbar">
-    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
-    <h2>Construcción y KMZ</h2>
-    <span class="badge-pill" style="background:#10b981;">Obra</span>
-  </div>
-
-  <div class="container">
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">1. Color TIA-598-C y Tipo de Cable</h3>
-      <label>Selecciona Color del Hilo Alimentador (Tiñe NAP y Ruta en KMZ)</label>
