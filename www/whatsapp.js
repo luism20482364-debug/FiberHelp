@@ -402,3 +402,143 @@ function stopOntScanner() {
   var modal = document.getElementById('scannerModal');
   if (modal) modal.style.display = 'none';
 }
+// =========================================================================
+// ALMACENAMIENTO ILIMITADO (INDEXEDDB) + MARCA DE AGUA GPS/FECHA EN FOTOS
+// =========================================================================
+var fiberDb = null;
+
+function initFiberIndexedDB() {
+  if (!window.indexedDB) return;
+  var req = indexedDB.open("FiberHelpEnterpriseDB", 1);
+  req.onupgradeneeded = function(e) {
+    var db = e.target.result;
+    if (!db.objectStoreNames.contains("logs")) {
+      db.createObjectStore("logs", { keyPath: "id" });
+    }
+  };
+  req.onsuccess = function(e) {
+    fiberDb = e.target.result;
+    loadLogsFromIndexedDB();
+  };
+}
+
+function loadLogsFromIndexedDB() {
+  if (!fiberDb) return;
+  var tx = fiberDb.transaction("logs", "readonly");
+  var store = tx.objectStore("logs");
+  var req = store.getAll();
+  req.onsuccess = function() {
+    var items = req.result || [];
+    if (items.length > 0) {
+      appLogs = items.sort(function(a, b) { return b.id - a.id; });
+      updateLogBadge();
+    }
+  };
+}
+
+function saveLogToIndexedDB(entry) {
+  if (!fiberDb) return;
+  try {
+    var tx = fiberDb.transaction("logs", "readwrite");
+    tx.objectStore("logs").put(entry);
+  } catch (e) {}
+}
+
+function deleteLogFromIndexedDB(id) {
+  if (!fiberDb) return;
+  try {
+    var tx = fiberDb.transaction("logs", "readwrite");
+    tx.objectStore("logs").delete(id);
+  } catch (e) {}
+}
+
+// Sobrescribir guardado y borrado para usar IndexedDB sin límite de espacio
+var prevSaveInst = saveInstallationActa;
+saveInstallationActa = function(shareNow) {
+  var sigImg = getSignatureData('sigCanvasInstall');
+  prevSaveInst(false);
+  if (appLogs.length > 0) {
+    if (sigImg) appLogs.at(0).signature = sigImg;
+    saveLogToIndexedDB(appLogs.at(0));
+    try {
+      // Guardar en localStorage solo versión ligera sin fotos para respaldo rápido
+      var lightLogs = appLogs.slice(0, 15).map(function(x) {
+        return { id: x.id, type: x.type, date: x.date, title: x.title, details: x.details };
+      });
+      localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(lightLogs));
+    } catch (e) {}
+    if (shareNow) generateSinglePdfAndShare(appLogs.at(0));
+  }
+};
+
+var prevSaveFlt = saveFaultReport;
+saveFaultReport = function(shareNow) {
+  var sigImg = getSignatureData('sigCanvasFault');
+  prevSaveFlt(false);
+  if (appLogs.length > 0) {
+    if (sigImg) appLogs.at(0).signature = sigImg;
+    saveLogToIndexedDB(appLogs.at(0));
+    try {
+      var lightLogs = appLogs.slice(0, 15).map(function(x) {
+        return { id: x.id, type: x.type, date: x.date, title: x.title, details: x.details };
+      });
+      localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(lightLogs));
+    } catch (e) {}
+    if (shareNow) generateSinglePdfAndShare(appLogs.at(0));
+  }
+};
+
+var origDeleteLog = deleteLog;
+deleteLog = function(id) {
+  deleteLogFromIndexedDB(id);
+  origDeleteLog(id);
+};
+
+// Marca de agua automática con Fecha, Hora y GPS sobre cada foto
+onPhotoCaptured = function(e) {
+  var file = e.target.files.item(0);
+  if (!file || !currentPhotoContext.module) return;
+
+  var mod = currentPhotoContext.module;
+  var idx = currentPhotoContext.index;
+  var gpsText = (mod === 'install')
+    ? (document.getElementById('instClientGps').value || document.getElementById('instNapGps').value || "GPS no fijado")
+    : (document.getElementById('fltGps').value || "GPS no fijado");
+  var stampText = "FIBERHELP • " + new Date().toLocaleString() + " • " + gpsText;
+
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var maxW = 1024;
+      var scale = img.width > maxW ? (maxW / img.width) : 1;
+      var w = Math.round(img.width * scale);
+      var h = Math.round(img.height * scale);
+
+      var canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      // Banda inferior oscura para marca de agua forense
+      var barH = Math.max(28, Math.round(h * 0.065));
+      ctx.fillStyle = "rgba(2, 6, 23, 0.78)";
+      ctx.fillRect(0, h - barH, w, barH);
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold " + Math.max(12, Math.round(barH * 0.48)) + "px Arial";
+      ctx.fillText(stampText, 12, h - Math.round(barH * 0.32));
+
+      var watermarkedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      var arr = (mod === 'install') ? installPhotos : faultPhotos;
+      arr.at(idx).img = watermarkedDataUrl;
+      renderPhotoSlots(mod);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+};
+
+initFiberIndexedDB();
