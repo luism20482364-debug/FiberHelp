@@ -62,3 +62,57 @@ async function autoFillFaultFromWhatsApp() {
   }
   alert("¡Ticket #" + (ticket || "") + " cargado correctamente!");
 }
+function renderGlobalLogs() {
+  var box = document.getElementById('globalLogsContainer');
+  if (appLogs.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center; color:#94a3b8;">Sin registros guardados.</div>';
+    return;
+  }
+  box.innerHTML = appLogs.map(function(item) {
+    var pCount = (item.photos && item.photos.length) ? ' • 📷 ' + item.photos.length + ' foto(s)' : '';
+    return '<div class="log-item">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+        '<strong style="color:#06b6d4;">[' + item.type + '] ' + item.title + '</strong>' +
+        '<button type="button" class="btn btn-rose" onclick="deleteLog(' + item.id + ')">X</button>' +
+      '</div>' +
+      '<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">' + item.date + pCount + '</div>' +
+      '<div style="margin-bottom:8px;">' + item.details + '</div>' +
+      '<button type="button" class="btn btn-cyan" style="padding:7px; font-size:0.8rem;" onclick="openReportPreview(' + item.id + ')">👁️ Vista Previa antes de Exportar</button>' +
+    '</div>';
+  }).join('');
+}
+
+function openReportPreview(id) {
+  var entry = appLogs.find(function(x) { return x.id === id; });
+  if (!entry) return;
+
+  var photosHtml = '';
+  if (entry.photos && entry.photos.length > 0) {
+    photosHtml = '<div style="margin-top:12px; font-weight:bold; color:#0f172a;">Evidencia Fotográfica (' + entry.photos.length + '):</div>' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">' +
+      entry.photos.map(function(p) {
+        return '<div style="border:1px solid #cbd5e1; border-radius:6px; padding:4px; text-align:center;">' +
+          '<img src="' + p.img + '" style="width:100%; height:95px; object-fit:cover; border-radius:4px;" />' +
+          '<div style="font-size:0.72rem; margin-top:3px; color:#334155;">' + p.title + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  document.getElementById('previewContent').innerHTML =
+    '<div style="background:#f1f5f9; padding:8px; border-radius:6px; margin-bottom:10px;">' +
+      '<div><strong>Tipo:</strong> ' + entry.type + '</div>' +
+      '<div><strong>Fecha:</strong> ' + entry.date + '</div>' +
+      '<div><strong>Registro:</strong> ' + entry.title + '</div>' +
+    '</div>' +
+    '<div style="white-space:pre-line; color:#1e293b;">' + entry.details.replace(/\s\|\s/g, '\n• ') + '</div>' +
+    photosHtml;
+
+  document.getElementById('btnPreviewExport').onclick = function() {
+    generateSinglePdfAndShare(entry);
+  };
+  document.getElementById('previewModal').style.display = 'block';
+}
+
+function closePreviewModal() {
+  document.getElementById('previewModal').style.display = 'none';
+}
