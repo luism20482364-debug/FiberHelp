@@ -353,11 +353,27 @@
 
 <link rel="stylesheet" href="https://unpkg.com" media="print" onload="this.media='all'" />
 <script src="https://unpkg.com" defer></script>
+<script>
+function openView(viewName) {
+  var screens = document.querySelectorAll('.view-screen');
+  for (var i = 0; i < screens.length; i++) {
+    screens.item(i).classList.remove('active');
+  }
+  var target = document.getElementById('view-' + viewName);
+  if (target) target.classList.add('active');
+  window.scrollTo(0, 0);
+  if (viewName === 'kmz' && typeof initKmzMap === 'function') initKmzMap();
+  if (viewName === 'logs' && typeof renderGlobalLogs === 'function') renderGlobalLogs();
+}
+</script>
 <link rel="stylesheet" href="leaflet.css" />
 <script src="leaflet.js"></script>
 <script src="jszip.min.js"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="app.js"></script>
 <script src="whatsapp.js"></script>
+</body>
+</html>
+
 </body>
 </html>
