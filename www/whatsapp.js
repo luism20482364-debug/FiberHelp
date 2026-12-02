@@ -1093,3 +1093,100 @@ function toggleScannerZoom() {
     alert("Zoom óptico no soportado en esta lente.");
   }
 }
+// =========================================================================
+// ESCÁNER COMPACTO CON SELECTOR DE LENTE Y CÁMARA TRASERA PRINCIPAL
+// =========================================================================
+var availableRearCams = [];
+var currentCamIdx = 0;
+
+startOntScanner = function() {
+  var oldModal = document.getElementById('scannerModal');
+  if (oldModal) oldModal.remove();
+
+  var modal = document.createElement('div');
+  modal.id = 'scannerModal';
+  modal.style.cssText = "display:block; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.96); z-index:3000; padding:10px; overflow-y:auto;";
+  modal.innerHTML =
+    '<div style="max-width:440px; margin:8px auto; background:#0f172a; border:2px solid #06b6d4; border-radius:14px; padding:12px; text-align:center;">' +
+      '<h3 style="color:#06b6d4; margin:0 0 6px; font-size:0.95rem;">Escanear Código de Barras / QR ONT</h3>' +
+      '<div id="qrReaderBox" style="width:100%; height:200px; max-height:200px; background:#000; border-radius:8px; overflow:hidden; position:relative;"></div>' +
+      '<div id="scannerStatus" style="font-size:0.76rem; color:#94a3b8; margin:6px 0;">Iniciando cámara trasera principal...</div>' +
+      '<div class="grid-3" style="margin-bottom:8px;">' +
+        '<button type="button" class="btn btn-amber" style="padding:8px 4px; font-size:0.78rem;" onclick="toggleScannerTorch()">🔦 Luz</button>' +
+        '<button type="button" class="btn btn-violet" style="padding:8px 4px; font-size:0.78rem;" onclick="toggleScannerZoom()">🔍 2x</button>' +
+        '<button type="button" class="btn btn-dark" style="padding:8px 4px; font-size:0.78rem;" onclick="switchScannerLens()">🔄 Lente</button>' +
+      '</div>' +
+      '<input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="scanOntFromPhoto(event)" />' +
+      '<button type="button" class="btn btn-cyan" style="margin-bottom:8px; padding:9px; font-size:0.82rem;" onclick="document.getElementById(\'qrFileInput\').click()">📸 Tomar Foto Nítida a Etiqueta</button>' +
+      '<button type="button" class="btn btn-rose" style="width:100%; padding:9px; font-size:0.82rem;" onclick="stopOntScanner()">Cancelar / Cerrar</button>' +
+    '</div>';
+  document.body.appendChild(modal);
+
+  if (typeof Html5Qrcode === 'undefined') {
+    document.getElementById('scannerStatus').innerText = "Usa el botón azul para tomar foto nítida.";
+    return;
+  }
+
+  Html5Qrcode.getCameras().then(function(cameras) {
+    if (!cameras || cameras.length === 0) {
+      launchSelectedCamera({ facingMode: { exact: "environment" } });
+      return;
+    }
+    // Filtrar quitando las cámaras frontales/selfie
+    var nonFront = cameras.filter(function(c) {
+      return !/front|selfie|user|delantera/i.test(c.label);
+    });
+    availableRearCams = nonFront.length > 0 ? nonFront : cameras;
+    // En Android, la última cámara de la lista suele ser la trasera principal de alta resolución
+    currentCamIdx = availableRearCams.length - 1;
+    launchSelectedCamera(availableRearCams.at(currentCamIdx).id);
+  }).catch(function() {
+    launchSelectedCamera({ facingMode: "environment" });
+  });
+};
+
+function launchSelectedCamera(camConfig) {
+  var status = document.getElementById('scannerStatus');
+  if (html5QrScanner) {
+    try { html5QrScanner.stop().then(function() { html5QrScanner.clear(); startStream(camConfig); }).catch(function() { startStream(camConfig); }); }
+    catch (e) { startStream(camConfig); }
+  } else {
+    startStream(camConfig);
+  }
+
+  function startStream(cfg) {
+    html5QrScanner = new Html5Qrcode("qrReaderBox");
+    html5QrScanner.start(
+      cfg,
+      {
+        fps: 12,
+        qrbox: { width: 240, height: 100 },
+        videoConstraints: {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          advanced: [{ focusMode: "continuous" }]
+        }
+      },
+      function(decodedText) {
+        processScannedOntCode(decodedText);
+      },
+      function() {}
+    ).then(function() {
+      // Ajustar el video interno para que no se desborde del cuadro de 200px
+      var vid = document.querySelector('#qrReaderBox video');
+      if (vid) vid.style.cssText = "width:100%; height:200px; object-fit:cover;";
+      status.innerText = "Lente " + (currentCamIdx + 1) + "/" + Math.max(1, availableRearCams.length) + " activa. Enfoca el código.";
+    }).catch(function() {
+      status.innerText = "Toca '🔄 Lente' o usa el botón azul de foto.";
+    });
+  }
+}
+
+function switchScannerLens() {
+  if (availableRearCams.length <= 1) {
+    alert("No se detectaron más lentes traseras.");
+    return;
+  }
+  currentCamIdx = (currentCamIdx + 1) % availableRearCams.length;
+  launchSelectedCamera(availableRearCams.at(currentCamIdx).id);
+}
