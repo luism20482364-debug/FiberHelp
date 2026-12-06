@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FiberHelp - Fase 1 Instalación FTTH</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; color: #f8fafc; padding-bottom: 40px; background-color: #040812;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='360' height='360' viewBox='0 0 360 360'%3E%3Crect width='360' height='360' fill='%23040812'/%3E%3Cpath d='M0 50 H120 L160 90 H360' stroke='%230f294a' stroke-width='1.5' fill='none'/%3E%3Cpath d='M0 290 H190 L230 250 H360' stroke='%230f294a' stroke-width='1.5' fill='none'/%3E%3Cpath d='M-20 110 C 90 110, 130 230, 250 230 S 340 130, 380 130' stroke='%2306b6d4' stroke-opacity='0.35' stroke-width='2.5' fill='none'/%3E%3Cpath d='M-20 260 C 100 260, 160 150, 270 150 S 350 250, 380 250' stroke='%2310b981' stroke-opacity='0.30' stroke-width='2.2' fill='none'/%3E%3Ccircle cx='160' cy='90' r='4' fill='%2338bdf8'/%3E%3Ccircle cx='250' cy='230' r='4.5' fill='%2306b6d4'/%3E%3Ccircle cx='270' cy='150' r='4' fill='%2310b981'/%3E%3C/svg%3E");
+      background-repeat: repeat; background-attachment: fixed; background-size: 360px 360px;
+    }
+    .view-screen { display: none; }
+    .view-screen.active { display: block; }
+    .topbar { background: rgba(2, 6, 23, 0.92); backdrop-filter: blur(10px); padding: 12px 14px; border-bottom: 1px solid #06b6d4; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
+    .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .topbar h2 { margin: 0; font-size: 1rem; color: #fff; }
+    .container { max-width: 680px; margin: auto; padding: 14px; }
+    .home-header { text-align: center; padding: 24px 14px 12px; }
+    .logo-box { width: 82px; height: 82px; margin: 0 auto 10px; border-radius: 22px; background: linear-gradient(135deg, #06b6d4, #0284c7, #1e1b4b); border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(6, 182, 212, 0.65); }
+    .gps-chip { display: inline-block; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #10b981; padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; margin-top: 8px; }
+    .mission-card { background: linear-gradient(145deg, rgba(15,23,42,0.92), rgba(8,47,73,0.88)); border: 1.5px solid #06b6d4; border-radius: 14px; padding: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+    .card { background: rgba(15, 23, 42, 0.90); backdrop-filter: blur(8px); border: 1px solid #1e293b; border-radius: 13px; padding: 15px; margin-bottom: 14px; }
+    .card h3 { margin: 0 0 11px; font-size: 0.96rem; }
+    label { display: block; font-size: 0.77rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #090f1d; color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn { width: 100%; padding: 10px 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-cyan { background: #06b6d4; color: #020617; }
+    .btn-emerald { background: #10b981; color: #020617; }
+    .btn-violet { background: #8b5cf6; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #020617; }
+    .btn-dark { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .btn-whatsapp { background: #25D366; color: #020617; }
+    .btn-rose { background: #f43f5e; color: #fff; width: auto; padding: 5px 10px; font-size: 0.75rem; }
+    .result-box { background: #162033; border-left: 4px solid #06b6d4; padding: 11px; border-radius: 8px; font-size: 0.86rem; line-height: 1.45; margin-top: 6px; }
+    .pill-status { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; margin-top: 6px; color: #020617; }
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; }
+    .photo-slot { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 7px; text-align: center; position: relative; }
+    .photo-slot img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 5px; }
+    .photo-empty { height: 90px; background: #090f1d; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.74rem; margin-bottom: 5px; cursor: pointer; }
+    .del-photo { position: absolute; top: 4px; right: 4px; background: #f43f5e; color: #fff; border: none; border-radius: 50%; width: 21px; height: 21px; font-weight: bold; }
+    .log-item { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; }
+  </style>
+</head>
+<body>
+
+<input type="file" id="globalCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoCaptured(event)" />
+<input type="file" id="globalGalleryInput" accept="image/*" style="display:none" onchange="onPhotoCaptured(event)" />
+
+<div id="view-home" class="view-screen active">
+  <div class="home-header">
+    <div class="logo-box"><span style="font-size:2.6rem; font-weight:900; color:#ffffff; font-style:italic; text-shadow:0 2px 12px #06b6d4;">F</span></div>
+    <h1 style="margin:4px 0 2px; font-size:1.5rem; letter-spacing:1.2px;">FIBERHELP</h1>
+    <div style="font-size:0.82rem; color:#94a3b8;">Suite Integral de Fibra Óptica • Fase 1</div>
+    <div class="gps-chip">● Sistema Modular Listo</div>
+  </div>
+  <div class="container">
+    <div class="mission-card" onclick="openView('install')">
+      <div style="font-size:1.8rem;">🔌</div>
+      <div>
+        <h3 style="margin:0 0 4px; color:#fff;">Módulo 1: Instalación FTTH</h3>
+        <p style="margin:0; font-size:0.78rem; color:#94a3b8;">NAP, potencia OPM, perfil WAN, escáner ONT, fotos (Cámara/Galería), firma y Acta PDF.</p>
+      </div>
+    </div>
+    <button type="button" class="btn btn-dark" style="padding:13px;" onclick="openView('logs')">
+      📂 Bitácora e Inventario de Jornada (<span id="globalLogCount">0</span>)
+    </button>
+  </div>
+</div>
+<div id="view-install" class="view-screen">
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
+    <h2>Instalación FTTH</h2>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveInstallationActa(false)">💾 Guardar</button>
+  </div>
+  <div class="container">
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">1. Punto de Conexión (Caja NAP)</h3>
+      <div class="grid-2">
+        <div><label>Código Caja NAP</label><input type="text" id="instNapCode" placeholder="Ej. NAP-04" /></div>
+        <div><label>Puerto</label><select id="instNapPort"><option>Puerto 1</option><option>Puerto 2</option><option>Puerto 3</option><option>Puerto 4</option><option>Puerto 5</option><option>Puerto 6</option><option>Puerto 7</option><option>Puerto 8</option><option>Puerto 9</option><option>Puerto 10</option><option>Puerto 11</option><option>Puerto 12</option><option>Puerto 13</option><option>Puerto 14</option><option>Puerto 15</option><option>Puerto 16</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Potencia Salida (dBm)</label><input type="number" id="instNapPower" step="0.01" value="-16.40" oninput="calcInstallOptical()" /></div>
+        <div><label>N° Precinto</label><input type="text" id="instSeal" placeholder="PRC-88412" /></div>
+      </div>
+      <label>GPS Caja NAP</label>
+      <div class="grid-2">
+        <input type="text" id="instNapGps" placeholder="Lat, Lon" readonly />
+        <button type="button" class="btn btn-cyan" onclick="fillGps('instNapGps')">📍 Capturar GPS NAP</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #8b5cf6;">
+      <h3 style="color:#8b5cf6;">2. Abonado y Perfil WAN</h3>
+      <div class="grid-2">
+        <div><label>Titular</label><input type="text" id="instClient" placeholder="Carlos Mendoza" /></div>
+        <div><label>Cédula / Contrato</label><input type="text" id="instDoc" placeholder="V-18.452.910" /></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Serial ONT (GPON SN)</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="instOntSn" placeholder="HWTC48A92B1C" style="margin-bottom:0;" />
+            <button type="button" class="btn btn-cyan" style="width:auto; padding:0 12px;" onclick="startOntScanner()">📷</button>
+          </div>
+        </div>
+        <div><label>Plan Contratado</label><input type="text" id="instPlan" placeholder="300 Mbps" /></div>
+      </div>
+      <label>Dirección de Domicilio</label>
+      <input type="text" id="instAddress" placeholder="Ej. Urb. El Bosque, Calle 4, Casa 12" />
+      <label>Perfil de Red</label>
+      <select id="instWanProfile" onchange="renderInstallWanFields()">
+        <option value="PPPoE">PPPoE</option><option value="IP Estática">IP Estática</option><option value="DHCP / IPoE">DHCP / IPoE</option><option value="Bridge">Bridge</option>
+      </select>
+      <div id="instWanExtra"></div>
+      <label>GPS Domicilio</label>
+      <div class="grid-2">
+        <input type="text" id="instClientGps" placeholder="Lat, Lon" readonly />
+        <button type="button" class="btn btn-violet" onclick="fillGps('instClientGps')">🏠 Capturar GPS Casa</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">3. Certificación OPM Roseta</h3>
+      <div class="grid-2">
+        <div><label>Potencia Llegada (dBm)</label><input type="number" id="instOntPower" step="0.01" value="-17.15" oninput="calcInstallOptical()" /></div>
+        <div><label>Metros Drop</label><input type="number" id="instDropMeters" value="85" /></div>
+      </div>
+      <div class="result-box" id="instOpticalResult"></div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">3.5 Materiales Consumidos</h3>
+      <div class="grid-3">
+        <div><label>Conect. SC/APC</label><input type="number" id="matInstConn" value="2" min="0" /></div>
+        <div><label>Tensores</label><input type="number" id="matInstTens" value="2" min="0" /></div>
+        <div><label>Roseta</label><input type="number" id="matInstRos" value="1" min="0" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Patchcord</label><input type="number" id="matInstPatch" value="1" min="0" /></div>
+        <div><label>Grapas</label><input type="number" id="matInstStrap" value="6" min="0" /></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #f59e0b;">
+      <h3 style="color:#f59e0b;">4. Evidencia Fotográfica</h3>
+      <div class="photo-grid" id="instPhotoGrid"></div>
+      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto()">➕ Agregar Foto Adicional</button>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">5. Firma de Conformidad del Abonado</h3>
+      <canvas id="sigCanvasInstall" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
+      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasInstall')">🧹 Limpiar Firma</button>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" class="btn btn-emerald" onclick="saveInstallationActa(false)">💾 Guardar Acta</button>
+      <button type="button" class="btn btn-whatsapp" onclick="saveInstallationActa(true)">📤 Generar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-logs" class="view-screen">
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
+    <h2>Bitácora e Inventario</h2>
+    <button type="button" class="btn btn-cyan" style="width:auto; padding:6px 10px; font-size:0.76rem;" onclick="saveInitialStock()">💾 Stock</button>
+  </div>
+  <div class="container">
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">🚚 Inventario Recibido Hoy</h3>
+      <div class="grid-3">
+        <div><label>Drop (m)</label><input type="number" id="stkDrop" value="1000" /></div>
+        <div><label>Conectores</label><input type="number" id="stkConn" value="20" /></div>
+        <div><label>Tensores</label><input type="number" id="stkTens" value="20" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Rosetas</label><input type="number" id="stkRos" value="10" /></div>
+        <div><label>Patchcords</label><input type="number" id="stkPatch" value="10" /></div>
+      </div>
+      <div id="dailyMaterialsBox" class="result-box"></div>
+    </div>
+    <div id="globalLogsContainer"></div>
+  </div>
+</div>
+
+<div id="photoSourceModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.9); z-index:4000; padding:20px;">
+  <div style="max-width:360px; margin:30% auto 0; background:#0f172a; border:1.5px solid #06b6d4; border-radius:16px; padding:18px; text-align:center;">
+    <h3 style="color:#f8fafc; margin:0 0 12px;">Agregar Fotografía</h3>
+    <button type="button" class="btn btn-cyan" style="padding:12px; margin-bottom:10px;" onclick="choosePhotoMethod('camera')">📷 Tomar Foto con Cámara</button>
+    <button type="button" class="btn btn-violet" style="padding:12px; margin-bottom:10px;" onclick="choosePhotoMethod('gallery')">🖼️ Subir desde Galería</button>
+    <button type="button" class="btn btn-dark" onclick="document.getElementById('photoSourceModal').style.display='none'">Cancelar</button>
+  </div>
+</div>
+
+<script src="jspdf.umd.min.js"></script>
+<script src="html5-qrcode.min.js"></script>
+<script src="mod-install.js"></script>
+</body>
+</html>
