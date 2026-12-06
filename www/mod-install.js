@@ -182,3 +182,89 @@ renderInstallWanFields();
 calcInstallOptical();
 renderPhotoSlots();
 initSig();
+// =========================================================================
+// VISTA PREVIA, EDICIÓN Y BALANCE DIARIO DE INVENTARIO EN BITÁCORA
+// =========================================================================
+renderGlobalLogs = function() {
+  var box = document.getElementById('globalLogsContainer');
+  if (!box) return;
+  if (appLogs.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center; color:#94a3b8;">Sin actas guardadas aún.</div>';
+    return;
+  }
+  box.innerHTML = appLogs.map(function(it) {
+    var pCount = (it.photos && it.photos.length) ? ' • 📷 ' + it.photos.length + ' foto(s)' : '';
+    return '<div class="log-item">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+        '<strong style="color:#06b6d4;">' + it.title + '</strong>' +
+        '<button type="button" class="btn btn-rose" onclick="deleteSavedLog(' + it.id + ')">X</button>' +
+      '</div>' +
+      '<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">' + it.date + pCount + '</div>' +
+      '<div style="margin-bottom:8px;">' + it.details + '</div>' +
+      '<div class="grid-2">' +
+        '<button type="button" class="btn btn-cyan" style="padding:7px; font-size:0.8rem;" onclick="openReportPreview(' + it.id + ')">👁️ Vista Previa</button>' +
+        '<button type="button" class="btn btn-amber" style="padding:7px; font-size:0.8rem;" onclick="editInstallLog(' + it.id + ')">✏️ Editar</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+};
+
+function openReportPreview(id) {
+  var entry = appLogs.find(function(x) { return x.id === id; });
+  if (!entry) return;
+
+  var photosHtml = '';
+  if (entry.photos && entry.photos.length > 0) {
+    photosHtml = '<div style="margin-top:10px; font-weight:bold; color:#0f172a;">Evidencia Fotográfica (' + entry.photos.length + '):</div>' +
+      '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">' +
+      entry.photos.map(function(p) {
+        return '<div style="border:1px solid #cbd5e1; border-radius:6px; padding:4px; text-align:center;">' +
+          '<img src="' + p.img + '" style="width:100%; height:95px; object-fit:cover; border-radius:4px;" />' +
+          '<div style="font-size:0.72rem; margin-top:3px; color:#334155;">' + p.title + '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  var sigHtml = entry.signature
+    ? '<div style="margin-top:10px;"><strong>Firma del Abonado:</strong><br><img src="' + entry.signature + '" style="height:55px; border-bottom:1px solid #64748b;" /></div>'
+    : '';
+
+  document.getElementById('previewContent').innerHTML =
+    '<div style="background:#f1f5f9; padding:8px; border-radius:6px; margin-bottom:10px;">' +
+      '<div><strong>Tipo:</strong> ' + entry.type + '</div>' +
+      '<div><strong>Fecha:</strong> ' + entry.date + '</div>' +
+      '<div><strong>Registro:</strong> ' + entry.title + '</div>' +
+    '</div>' +
+    '<div style="white-space:pre-line; color:#1e293b;">' + entry.details.replace(/\s\|\s/g, '\n• ') + '</div>' +
+    photosHtml + sigHtml;
+
+  document.getElementById('btnPreviewExport').onclick = function() { generatePdf(entry); };
+  document.getElementById('previewModal').style.display = 'block';
+}
+
+function closePreviewModal() {
+  var pv = document.getElementById('previewModal');
+  if (pv) pv.style.display = 'none';
+}
+
+function deleteSavedLog(id) {
+  if (!confirm("¿Eliminar este reporte?")) return;
+  appLogs = appLogs.filter(function(x) { return x.id !== id; });
+  localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs));
+  document.getElementById('globalLogCount').innerText = appLogs.length;
+  renderGlobalLogs();
+}
+
+function editInstallLog(id) {
+  var entry = appLogs.find(function(x) { return x.id === id; });
+  if (!entry) return;
+  editingLogId = entry.id;
+  var m = entry.title.match(/^(.+?)\s*\((.+?)\s*-\s*(.+?)\)$/);
+  if (m) {
+    document.getElementById('instClient').value = m.at(1).trim();
+    document.getElementById('instNapCode').value = m.at(2).trim();
+    document.getElementById('instNapPort').value = m.at(3).trim();
+  }
+  openView('install');
+  alert("✏️ Modo Edición activado: Corrige los datos y presiona 'Guardar Acta' o 'Generar PDF'.");
+}
