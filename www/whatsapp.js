@@ -1163,3 +1163,209 @@ generateSinglePdfAndShare = function(entry) {
   var pdfBase64 = doc.output('datauristring').split(',').at(1);
   shareBinaryFile("FiberHelp_" + entry.type.replace(/\s+/g, "_") + "_" + Date.now() + ".pdf", pdfBase64, "application/pdf");
 };
+// =========================================================================
+// 1. AUTOGUARDADO DE BORRADORES EN SEGUNDO PLANO + LIMPIEZA AL GUARDAR
+// =========================================================================
+var DRAFT_KEY = "fiberhelp_live_drafts_v1";
+var editingLogId = null;
+
+function saveFormDrafts() {
+  var drafts = { inputs: {}, selects: {} };
+  document.querySelectorAll("#view-install input, #view-faults input, #view-eng input").forEach(function(el) {
+    if (el.id && el.type !== "file" && el.type !== "checkbox") {
+      drafts.inputs[el.id] = el.value;
+    }
+  });
+  document.querySelectorAll("#view-install select, #view-faults select, #view-eng select").forEach(function(el) {
+    if (el.id) drafts.selects[el.id] = el.value;
+  });
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch (e) {}
+}
+
+function restoreFormDrafts() {
+  try {
+    var raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    var drafts = JSON.parse(raw);
+    if (drafts.selects) {
+      Object.keys(drafts.selects).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = drafts.selects[id];
+      });
+    }
+    if (drafts.inputs) {
+      Object.keys(drafts.inputs).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.value = drafts.inputs[id];
+      });
+    }
+    if (typeof renderInstallWanFields === "function") renderInstallWanFields();
+    if (typeof calcInstallOptical === "function") calcInstallOptical();
+    if (typeof calcFaultOpm === "function") calcFaultOpm();
+    if (typeof calcFaultOtdr === "function") calcFaultOtdr();
+    if (typeof calcFaultTia === "function") calcFaultTia();
+    if (typeof calcEngBudget === "function") calcEngBudget();
+    if (typeof calcEngSag === "function") calcEngSag();
+    if (typeof calcEngCapacity === "function") calcEngCapacity();
+  } catch (e) {}
+}
+
+function clearModuleFormAfterSave(moduleType) {
+  localStorage.removeItem(DRAFT_KEY);
+  if (moduleType === "install") {
+    ["instNapCode", "instSeal", "instNapGps", "instClient", "instDoc", "instOntSn", "instPlan", "instAddress", "instClientGps"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    installPhotos.forEach(function(p) { p.img = null; });
+    renderPhotoSlots("install");
+    clearSignature("sigCanvasInstall");
+  } else if (moduleType === "fault") {
+    ["fltTicket", "fltPhone", "fltClient", "fltAddress", "fltRef", "fltCustomDesc", "fltGps"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    faultPhotos.forEach(function(p) { p.img = null; });
+    renderPhotoSlots("fault");
+    clearSignature("sigCanvasFault");
+  }
+}
+
+// Escuchar cualquier escritura o selección en tiempo real
+document.addEventListener("input", function(e) {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) {
+    saveFormDrafts();
+  }
+});
+document.addEventListener("change", function(e) {
+  if (e.target && e.target.tagName === "SELECT") {
+    saveFormDrafts();
+  }
+});
+
+// =========================================================================
+// 2. EDICIÓN DE REPORTES GUARDADOS DESDE LA BITÁCORA GLOBAL
+// =========================================================================
+var prevPersistEntry = persistNewEntry;
+persistNewEntry = function(entry, shareNow) {
+  if (editingLogId) {
+    // Reemplazar el registro editado conservando su ID original
+    entry.id = editingLogId;
+    appLogs = appLogs.filter(function(x) { return x.id !== editingLogId; });
+    editingLogId = null;
+  }
+  prevPersistEntry(entry, shareNow);
+
+  if (entry.type === "INSTALACIÓN FTTH") clearModuleFormAfterSave("install");
+  if (entry.type === "REPORTE DE FALLA") clearModuleFormAfterSave("fault");
+};
+
+function editSavedReport(id) {
+  var entry = appLogs.find(function(x) { return x.id === id; });
+  if (!entry) return;
+
+  function getDetailVal(prefix) {
+    var parts = (entry.details || "").split(" | ");
+    for (var i = 0; i < parts.length; i++) {
+      if (parts.at(i).indexOf(prefix) === 0) {
+        return parts.at(i).slice(prefix.length).trim();
+      }
+    }
+    return "";
+  }
+
+  editingLogId = entry.id;
+
+  if (entry.type === "INSTALACIÓN FTTH") {
+    var titleMatch = entry.title.match(/^(.+?)\s*\((.+?)\s*-\s*(.+?)\)$/);
+    if (titleMatch) {
+      document.getElementById("instClient").value = titleMatch.at(1).trim();
+      document.getElementById("instNapCode").value = titleMatch.at(2).trim();
+      document.getElementById("instNapPort").value = titleMatch.at(3).trim();
+    }
+    if (document.getElementById("instAddress")) document.getElementById("instAddress").value = getDetailVal("Dirección:");
+    document.getElementById("instWanProfile").value = getDetailVal("Perfil:") || "PPPoE";
+    renderInstallWanFields();
+    var sn = getDetailVal("SN:");
+    document.getElementById("instOntSn").value = (sn === "-") ? "" : sn;
+    document.getElementById("instNapPower").value = parseFloat(getDetailVal("NAP Out:")) || -16.40;
+    document.getElementById("instOntPower").value = parseFloat(getDetailVal("Roseta In:")) || -17.15;
+    var gps = getDetailVal("GPS Casa:") || getDetailVal("GPS:");
+    document.getElementById("instClientGps").value = (gps === "-") ? "" : gps;
+    calcInstallOptical();
+
+    // Restaurar fotos existentes
+    if (entry.photos && entry.photos.length > 0) {
+      entry.photos.forEach(function(p, idx) {
+        if (installPhotos.at(idx)) installPhotos.at(idx).img = p.img;
+      });
+      renderPhotoSlots("install");
+    }
+    openView("install");
+    alert("✏️ Modo Edición: Corrige los datos necesarios y presiona 'Guardar Acta' o 'Generar PDF'.");
+
+  } else if (entry.type === "REPORTE DE FALLA") {
+    var tMatch = entry.title.match(/^Ticket #(.+?)\s*—\s*(.+)$/);
+    if (tMatch) {
+      document.getElementById("fltTicket").value = tMatch.at(1).trim();
+      document.getElementById("fltClient").value = tMatch.at(2).trim();
+    }
+    var tel = getDetailVal("Tel:");
+    document.getElementById("fltPhone").value = (tel === "-") ? "" : tel;
+    var dir = getDetailVal("Dir:");
+    document.getElementById("fltAddress").value = (dir === "-") ? "" : dir;
+    document.getElementById("fltProfile").value = getDetailVal("Perfil:") || "PPPoE";
+    renderFaultChecklist();
+    document.getElementById("fltMeasPower").value = parseFloat(getDetailVal("OPM:")) || -24.10;
+    calcFaultOpm();
+
+    if (entry.photos && entry.photos.length > 0) {
+      entry.photos.forEach(function(p, idx) {
+        if (faultPhotos.at(idx)) faultPhotos.at(idx).img = p.img;
+      });
+      renderPhotoSlots("fault");
+    }
+    openView("faults");
+    alert("✏️ Modo Edición: Corrige los datos del ticket y presiona 'Guardar Ticket' o 'Generar PDF'.");
+
+  } else {
+    // Edición rápida directa para Construcción KMZ o Ingeniería
+    var newTitle = prompt("Editar título del reporte:", entry.title);
+    if (newTitle === null) { editingLogId = null; return; }
+    var newDetails = prompt("Editar detalles técnicos:", entry.details);
+    if (newDetails === null) { editingLogId = null; return; }
+    entry.title = newTitle.trim() || entry.title;
+    entry.details = newDetails.trim() || entry.details;
+    editingLogId = null;
+    if (fiberDb) { try { fiberDb.transaction("logs", "readwrite").objectStore("logs").put(entry); } catch (e) {} }
+    renderGlobalLogs();
+    alert("✓ Reporte actualizado correctamente.");
+  }
+}
+
+// Añadir el botón "✏️ Editar" en cada tarjeta de la Bitácora Global
+renderGlobalLogs = function() {
+  calculateDailyMaterials();
+  var box = document.getElementById("globalLogsContainer");
+  if (appLogs.length === 0) {
+    box.innerHTML = '<div class="card" style="text-align:center; color:#94a3b8;">Sin registros guardados.</div>';
+    return;
+  }
+  box.innerHTML = appLogs.map(function(item) {
+    var pCount = (item.photos && item.photos.length) ? ' • 📷 ' + item.photos.length + ' foto(s)' : '';
+    return '<div class="log-item">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
+        '<strong style="color:#06b6d4;">[' + item.type + '] ' + item.title + '</strong>' +
+        '<button type="button" class="btn btn-rose" onclick="deleteLog(' + item.id + ')">X</button>' +
+      '</div>' +
+      '<div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">' + item.date + pCount + '</div>' +
+      '<div style="margin-bottom:8px;">' + item.details + '</div>' +
+      '<div class="grid-2">' +
+        '<button type="button" class="btn btn-cyan" style="padding:7px; font-size:0.8rem;" onclick="openReportPreview(' + item.id + ')">👁️ Vista Previa</button>' +
+        '<button type="button" class="btn btn-amber" style="padding:7px; font-size:0.8rem;" onclick="editSavedReport(' + item.id + ')">✏️ Editar</button>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+};
+
+restoreFormDrafts();
