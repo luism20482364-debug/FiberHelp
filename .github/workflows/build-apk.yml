@@ -29,10 +29,13 @@ jobs:
           echo '{"name":"fiberhelp","version":"1.0.0","private":true}' > package.json
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor/app@6 leaflet jspdf jszip html5-qrcode --legacy-peer-deps
 
-      - name: 5. Copiar librerías y crear proyecto Android
+      - name: 5. Verificar módulos y crear proyecto Android
         run: |
-          node --check www/app.js
-          node --check www/whatsapp.js
+          node --check www/core.js
+          node --check www/mod-install.js
+          node --check www/mod-faults.js
+          node --check www/mod-kmz.js
+          node --check www/mod-eng-logs.js
           cp node_modules/leaflet/dist/leaflet.js www/leaflet.js
           cp node_modules/leaflet/dist/leaflet.css www/leaflet.css
           cp node_modules/jspdf/dist/jspdf.umd.min.js www/jspdf.umd.min.js
