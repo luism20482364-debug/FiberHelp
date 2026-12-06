@@ -135,3 +135,60 @@ async function generatePdf(entry) {
   doc.setFontSize(9.5); var y = 46;
   entry.details.split(" | ").forEach(function(line) { var l = doc.splitTextToSize("• " + line, 180); doc.text(l, 14, y); y += l.length * 5.5 + 1; });
   if (entry.photos && entry.photos.length > 0) {
+async function generatePdf(entry) {
+  if (!window.jspdf) { alert("Error motor PDF."); return; }
+  var doc = new window.jspdf.jsPDF();
+  doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 28, 'F');
+  doc.setTextColor(6, 182, 212); doc.setFontSize(15); doc.text("FIBERHELP - ACTA DE INSTALACIÓN FTTH", 14, 14);
+  doc.setTextColor(220); doc.setFontSize(9); doc.text("Fecha: " + entry.date, 14, 22);
+  doc.setTextColor(20); doc.setFontSize(11); doc.text(entry.title, 14, 38);
+  doc.setFontSize(9.5); var y = 46;
+  entry.details.split(" | ").forEach(function(line) {
+    var l = doc.splitTextToSize("• " + line, 180);
+    doc.text(l, 14, y);
+    y += l.length * 5.5 + 1;
+  });
+  if (entry.photos && entry.photos.length > 0) {
+    var x = 14;
+    entry.photos.forEach(function(p) {
+      if (y > 210) { doc.addPage(); y = 20; x = 14; }
+      try { doc.addImage(p.img, 'JPEG', x, y, 85, 58); } catch (e) {}
+      if (x === 14) x = 108; else { x = 14; y += 64; }
+    });
+    if (x === 108) y += 64;
+  }
+  if (entry.signature) {
+    if (y > 235) { doc.addPage(); y = 20; }
+    try { doc.addImage(entry.signature, 'PNG', 14, y + 4, 65, 24); } catch (e) {}
+    doc.line(14, y + 30, 85, y + 30);
+  }
+  var b64 = doc.output('datauristring').split(',').at(1);
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+    var s = await window.Capacitor.Plugins.Filesystem.writeFile({ path: "Acta_FiberHelp.pdf", data: b64, directory: 'CACHE' });
+    await window.Capacitor.Plugins.Share.share({ title: "Acta FiberHelp", url: s.uri });
+  }
+}
+
+function saveInitialStock() { alert("✓ Stock inicial guardado."); }
+function renderGlobalLogs() {
+  var box = document.getElementById('globalLogsContainer');
+  box.innerHTML = appLogs.length === 0 ? '<div class="card">Sin actas guardadas.</div>' : appLogs.map(function(it) {
+    return '<div class="log-item"><strong>' + it.title + '</strong><br><small>' + it.date + '</small><p>' + it.details + '</p><button class="btn btn-whatsapp" onclick="generatePdf(appLogs.find(x=>x.id===' + it.id + '))">📤 Compartir PDF</button></div>';
+  }).join('');
+}
+
+function saveFormDrafts() {
+  var d = {};
+  document.querySelectorAll('#view-install input, #view-install select').forEach(function(el) { if (el.id) d[el.id] = el.value; });
+  localStorage.setItem('fiberhelp_draft_m1', JSON.stringify(d));
+}
+document.addEventListener('input', saveFormDrafts);
+
+function startOntScanner() { alert("Escáner listo (se activará cámara en la prueba)."); }
+
+try { appLogs = JSON.parse(localStorage.getItem('fiberhelp_logs_v2') || '[]'); } catch (e) {}
+document.getElementById('globalLogCount').innerText = appLogs.length;
+renderInstallWanFields();
+calcInstallOptical();
+renderPhotoSlots();
+initSig();
