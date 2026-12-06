@@ -7,30 +7,39 @@
   <title>FiberHelp - Suite Integral de Fibra Óptica</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #070d19; color: #f8fafc; padding-bottom: 40px; }
+    body {
+      margin: 0;
+      color: #f8fafc;
+      padding-bottom: 40px;
+      background-color: #040812;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23040812'/%3E%3Cpath d='M0 50 H130 L170 90 H400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M0 330 H210 L250 290 H400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M70 0 V170 L110 210 V400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M330 0 V120 L290 160 V400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M-20 110 C 100 110, 140 250, 270 250 S 380 140, 420 140' stroke='%2306b6d4' stroke-opacity='0.28' stroke-width='2.2' fill='none'/%3E%3Cpath d='M-20 122 C 100 122, 140 262, 270 262 S 380 152, 420 152' stroke='%2338bdf8' stroke-opacity='0.16' stroke-width='1.2' fill='none'/%3E%3Cpath d='M-20 300 C 110 300, 180 170, 300 170 S 390 280, 420 280' stroke='%2310b981' stroke-opacity='0.24' stroke-width='2' fill='none'/%3E%3Cpath d='M150 -20 C 150 100, 240 150, 240 280 S 170 380, 170 420' stroke='%238b5cf6' stroke-opacity='0.20' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='170' cy='90' r='3.5' fill='%2338bdf8' fill-opacity='0.85'/%3E%3Ccircle cx='270' cy='250' r='4' fill='%2306b6d4' fill-opacity='0.9'/%3E%3Ccircle cx='300' cy='170' r='3.5' fill='%2310b981' fill-opacity='0.85'/%3E%3Ccircle cx='110' cy='210' r='3' fill='%2334d399' fill-opacity='0.8'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-attachment: fixed;
+      background-size: 360px 360px;
+    }
     .view-screen { display: none; }
     .view-screen.active { display: block; }
-    .topbar { background: #020617; padding: 12px 14px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
+    .topbar { background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(10px); padding: 12px 14px; border-bottom: 1px solid rgba(6, 182, 212, 0.35); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
     .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .topbar h2 { margin: 0; font-size: 1rem; color: #fff; }
     .badge-pill { font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 20px; text-transform: uppercase; color: #020617; }
     .container { max-width: 680px; margin: auto; padding: 14px; }
     .home-header { text-align: center; padding: 20px 14px 8px; }
-    .logo-box { width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 20px; background: linear-gradient(135deg, #e2edf8, #bdd5ec); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35); }
-    .gps-chip { display: inline-block; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; margin-top: 6px; }
+    .logo-box { width: 78px; height: 78px; margin: 0 auto 8px; border-radius: 20px; background: linear-gradient(135deg, #06b6d4, #0284c7, #1e1b4b); border: 2px solid rgba(56, 189, 248, 0.7); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 28px rgba(6, 182, 212, 0.55); }
+    .gps-chip { display: inline-block; background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; color: #10b981; padding: 4px 12px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; margin-top: 6px; }
     .hub-title { text-align: center; font-size: 1.05rem; font-weight: 700; margin: 14px 0; color: #e2e8f0; }
-    .mission-card { background: #0f172a; border-radius: 14px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
+    .mission-card { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); border-radius: 14px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
     .mission-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; flex-shrink: 0; }
     .mission-card h3 { margin: 0 0 4px; font-size: 0.98rem; color: #fff; }
     .mission-card p { margin: 0; font-size: 0.77rem; color: #94a3b8; line-height: 1.35; }
-    .m-install { border: 1.5px solid #06b6d4; background: linear-gradient(145deg, #0f172a, #082f49); }
-    .m-faults { border: 1.5px solid #f97316; background: linear-gradient(145deg, #0f172a, #431407); }
-    .m-kmz { border: 1.5px solid #10b981; background: linear-gradient(145deg, #0f172a, #064e3b); }
-    .m-eng { border: 1.5px solid #8b5cf6; background: linear-gradient(145deg, #0f172a, #2e1065); }
-    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 13px; padding: 15px; margin-bottom: 14px; }
+    .m-install { border: 1.5px solid #06b6d4; background: linear-gradient(145deg, rgba(15,23,42,0.9), rgba(8,47,73,0.85)); }
+    .m-faults { border: 1.5px solid #f97316; background: linear-gradient(145deg, rgba(15,23,42,0.9), rgba(67,20,7,0.85)); }
+    .m-kmz { border: 1.5px solid #10b981; background: linear-gradient(145deg, rgba(15,23,42,0.9), rgba(6,78,59,0.85)); }
+    .m-eng { border: 1.5px solid #8b5cf6; background: linear-gradient(145deg, rgba(15,23,42,0.9), rgba(46,16,101,0.85)); }
+    .card { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); border: 1px solid #1e293b; border-radius: 13px; padding: 15px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.45); }
     .card h3 { margin: 0 0 11px; font-size: 0.96rem; }
     label { display: block; font-size: 0.77rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
-    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #162033; color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px; }
+    input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: rgba(9, 15, 29, 0.92); color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .btn { width: 100%; padding: 10px 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -58,16 +67,17 @@
     table.std-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
     table.std-table th, table.std-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
     table.std-table th { background: #1e293b; color: #06b6d4; }
-    .log-item { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; line-height: 1.45; }
+    .log-item { background: rgba(22, 32, 51, 0.92); border: 1px solid #334155; border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; line-height: 1.45; }
   </style>
 </head>
 <body>
 
 <input type="file" id="globalCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoCaptured(event)" />
+<input type="file" id="globalGalleryInput" accept="image/*" style="display:none" onchange="onPhotoCaptured(event)" />
 
 <div id="view-home" class="view-screen active">
   <div class="home-header">
-    <div class="logo-box"><span style="font-size:2.4rem; font-weight:900; color:#0f294a; font-style:italic;">F</span></div>
+    <div class="logo-box"><span style="font-size:2.4rem; font-weight:900; color:#ffffff; font-style:italic; text-shadow:0 2px 10px #06b6d4;">F</span></div>
     <h1 style="margin:4px 0 2px; font-size:1.45rem; letter-spacing:1px;">FIBERHELP</h1>
     <div style="font-size:0.8rem; color:#94a3b8;">Suite Integral de Fibra Óptica</div>
     <div class="gps-chip">● GPS Listo para Campo</div>
@@ -86,42 +96,11 @@
       <div class="mission-icon">🗺️</div>
       <div><h3>Despliegue y Construcción KMZ</h3><p>Mapa, colores TIA, herrajes, reservas cocas, certificación y archivo .KMZ.</p></div>
     </div>
-    <div class="mission-card m-eng" onclick="openView('eng')">
-      <div class="mission-icon">📐</div>
-      <div><h3>Ingeniería y Diseño de Red</h3><p>Presupuesto óptico PON, vanos ADSS, capacidad OLT y Memoria Descriptiva PDF.</p></div>
-    </div>
-    <button type="button" class="btn btn-dark" style="margin-top:6px; padding:13px;" onclick="openView('logs')">
-      📂 Bitácora Global y Control de Inventario (<span id="globalLogCount">0</span>)
-    </button>
-  </div>
-</div>
-
-<div id="view-install" class="view-screen">
-  <div class="topbar">
-    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
-    <h2>Instalación FTTH</h2>
-    <span class="badge-pill" style="background:#06b6d4;">Técnico</span>
-  </div>
-  <div class="container">
-    <div class="card" style="border-top:3px solid #06b6d4;">
-      <h3 style="color:#06b6d4;">1. Punto de Conexión (Caja NAP)</h3>
-      <div class="grid-2">
-        <div>
-          <label>Código Caja NAP</label>
-          <div style="display:flex; gap:5px;">
-            <input type="text" id="instNapCode" placeholder="Ej. NAP-04" style="margin-bottom:0;" />
-            <button type="button" class="btn btn-cyan" style="width:auto; padding:0 10px;" onclick="checkNapPortsCloud()">☁️ Ver</button>
-          </div>
-        </div>
-        <div><label>Puerto</label><select id="instNapPort"><option>Puerto 1</option><option>Puerto 2</option><option>Puerto 3</option><option>Puerto 4</option><option>Puerto 5</option><option>Puerto 6</option><option>Puerto 7</option><option>Puerto 8</option><option>Puerto 9</option><option>Puerto 10</option><option>Puerto 11</option><option>Puerto 12</option><option>Puerto 13</option><option>Puerto 14</option><option>Puerto 15</option><option>Puerto 16</option></select></div>
-      </div>
-      <div id="napCloudStatus" style="display:none; background:#162033; border:1px solid #06b6d4; border-radius:8px; padding:9px; font-size:0.8rem; margin-bottom:10px;"></div>
-      <div class="grid-2">
 <div id="view-faults" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Resolución de Fallas</h2>
-    <span class="badge-pill" style="background:#f97316; color:#fff;">Soporte</span>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveFaultReport(false)">💾 Guardar</button>
   </div>
   <div class="container">
     <div class="card" style="border-top:3px solid #f97316;">
@@ -209,7 +188,7 @@
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Construcción y KMZ</h2>
-    <span class="badge-pill" style="background:#10b981;">Obra</span>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveKmzProjectToLog()">💾 Guardar</button>
   </div>
   <div class="container">
     <div class="card" style="border-top:3px solid #10b981;">
@@ -221,29 +200,9 @@
       </div>
       <div id="kmzCustomCableBox" style="display:none;"><input type="text" id="kmzCustomCableText" placeholder="Tipo de fibra..." /></div>
       <div class="grid-3">
-        <div>
-          <label>Tipo Poste</label>
-          <select id="kmzPoleType">
-            <option value="Concreto 12m">Concreto 12m</option>
-            <option value="Tubular Acero">Tubular Acero</option>
-            <option value="Media Tensión">Media Tensión</option>
-            <option value="Baja Tensión">Baja Tensión</option>
-            <option value="Tanquilla Subt.">Tanquilla Subt.</option>
-          </select>
-        </div>
-        <div>
-          <label>Herraje / Anclaje</label>
-          <select id="kmzHardware">
-            <option value="Suspensión (Paso)">Suspensión (Paso)</option>
-            <option value="Retención Simple">Retención Simple</option>
-            <option value="Retención Doble">Retención Doble</option>
-            <option value="Sin Herraje">Sin Herraje</option>
-          </select>
-        </div>
-        <div>
-          <label>Reserva Coca (m)</label>
-          <input type="number" id="kmzReserveM" value="0" min="0" step="5" />
-        </div>
+        <div><label>Tipo Poste</label><select id="kmzPoleType"><option value="Concreto 12m">Concreto 12m</option><option value="Tubular Acero">Tubular Acero</option><option value="Media Tensión">Media Tensión</option><option value="Baja Tensión">Baja Tensión</option><option value="Tanquilla Subt.">Tanquilla Subt.</option></select></div>
+        <div><label>Herraje / Anclaje</label><select id="kmzHardware"><option value="Suspensión (Paso)">Suspensión (Paso)</option><option value="Retención Simple">Retención Simple</option><option value="Retención Doble">Retención Doble</option><option value="Sin Herraje">Sin Herraje</option></select></div>
+        <div><label>Reserva Coca (m)</label><input type="number" id="kmzReserveM" value="0" min="0" step="5" /></div>
       </div>
       <div id="kmzMap"></div>
       <div class="grid-2" style="margin-bottom:8px;">
@@ -272,11 +231,15 @@
       <div class="grid-2" id="certPortsGrid"></div>
       <button type="button" class="btn btn-cyan" onclick="savePortCertification()">💾 Guardar Certificación</button>
     </div>
-  <div id="view-eng" class="view-screen">
+
+    <button type="button" class="btn btn-whatsapp" style="padding:13px;" onclick="exportAndShareKmz()">📦 Exportar Archivo .KMZ</button>
+  </div>
+</div>
+<div id="view-eng" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Ingeniería y Diseño</h2>
-    <span class="badge-pill" style="background:#8b5cf6; color:#fff;">Diseño</span>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveEngineeringProjectToLog()">💾 Guardar</button>
   </div>
   <div class="container">
     <div class="card" style="border-top:3px solid #06b6d4;">
@@ -295,30 +258,15 @@
         <div>
           <label>Split N1 / Tap</label>
           <select id="engSp1" onchange="calcEngBudget()">
-            <option value="0">Ninguno (0 dB)</option>
-            <option value="3.5">1:2 Balanceado (3.5 dB)</option>
-            <option value="7.2" selected>1:4 Balanceado (7.2 dB)</option>
-            <option value="10.5">1:8 Balanceado (10.5 dB)</option>
-            <option value="13.8">1:16 Balanceado (13.8 dB)</option>
-            <option value="0.7">Tap 10/90 Paso (0.7 dB)</option>
-            <option value="10.8">Tap 10/90 Deriv (10.8 dB)</option>
-            <option value="1.2">Tap 20/80 Paso (1.2 dB)</option>
-            <option value="7.5">Tap 20/80 Deriv (7.5 dB)</option>
-            <option value="1.8">Tap 30/70 Paso (1.8 dB)</option>
-            <option value="5.6">Tap 30/70 Deriv (5.6 dB)</option>
-            <option value="2.5">Tap 40/60 Paso (2.5 dB)</option>
-            <option value="4.3">Tap 40/60 Deriv (4.3 dB)</option>
+            <option value="0">Ninguno (0 dB)</option><option value="3.5">1:2 (3.5 dB)</option><option value="7.2" selected>1:4 (7.2 dB)</option><option value="10.5">1:8 (10.5 dB)</option><option value="13.8">1:16 (13.8 dB)</option>
+            <option value="0.7">Tap 10/90 Paso (0.7 dB)</option><option value="10.8">Tap 10/90 Deriv (10.8 dB)</option><option value="1.2">Tap 20/80 Paso (1.2 dB)</option><option value="7.5">Tap 20/80 Deriv (7.5 dB)</option>
+            <option value="1.8">Tap 30/70 Paso (1.8 dB)</option><option value="5.6">Tap 30/70 Deriv (5.6 dB)</option><option value="2.5">Tap 40/60 Paso (2.5 dB)</option><option value="4.3">Tap 40/60 Deriv (4.3 dB)</option>
           </select>
         </div>
         <div>
           <label>Split N2 / NAP</label>
           <select id="engSp2" onchange="calcEngBudget()">
-            <option value="0">Ninguno (0 dB)</option>
-            <option value="3.5">1:2 Balanceado (3.5 dB)</option>
-            <option value="7.2">1:4 Balanceado (7.2 dB)</option>
-            <option value="10.5" selected>1:8 Balanceado (10.5 dB)</option>
-            <option value="13.8">1:16 Balanceado (13.8 dB)</option>
-            <option value="17.2">1:32 Balanceado (17.2 dB)</option>
+            <option value="0">Ninguno (0 dB)</option><option value="3.5">1:2 (3.5 dB)</option><option value="7.2">1:4 (7.2 dB)</option><option value="10.5" selected>1:8 (10.5 dB)</option><option value="13.8">1:16 (13.8 dB)</option><option value="17.2">1:32 (17.2 dB)</option>
           </select>
         </div>
       </div>
@@ -354,21 +302,8 @@
         <div><label>Penetración (%)</label><input type="number" id="engPenPct" value="50" min="1" max="100" oninput="calcEngCapacity()" /></div>
       </div>
       <div class="grid-3">
-        <div>
-          <label>Ratio PON</label>
-          <select id="engPonRatio" onchange="calcEngCapacity()">
-            <option value="64" selected>1:64 (GPON)</option>
-            <option value="128">1:128 (XGS/GPON)</option>
-            <option value="32">1:32 (Premium)</option>
-          </select>
-        </div>
-        <div>
-          <label>Puertos/NAP</label>
-          <select id="engNapSize" onchange="calcEngCapacity()">
-            <option value="8">8 Puertos</option>
-            <option value="16" selected>16 Puertos</option>
-          </select>
-        </div>
+        <div><label>Ratio PON</label><select id="engPonRatio" onchange="calcEngCapacity()"><option value="64" selected>1:64 (GPON)</option><option value="128">1:128 (XGS/GPON)</option><option value="32">1:32 (Premium)</option></select></div>
+        <div><label>Puertos/NAP</label><select id="engNapSize" onchange="calcEngCapacity()"><option value="8">8 Puertos</option><option value="16" selected>16 Puertos</option></select></div>
         <div><label>Plan Prom. (Mbps)</label><input type="number" id="engAvgPlan" value="200" oninput="calcEngCapacity()" /></div>
       </div>
       <div class="result-box" id="engCapacityResult"></div>
@@ -380,9 +315,7 @@
         <div><label>Nombre del Proyecto</label><input type="text" id="engProjName" placeholder="Ej. Despliegue FTTH El Samán" /></div>
         <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
       </div>
-      <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">
-        📄 Generar y Compartir Memoria Descriptiva PDF
-      </button>
+      <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">📄 Generar Memoria Descriptiva PDF</button>
     </div>
   </div>
 </div>
@@ -394,38 +327,34 @@
     <span class="badge-pill" style="background:#10b981;">Historial</span>
   </div>
   <div class="container">
-    <div class="card" style="border-top:3px solid #06b6d4; background:#0f172a;">
+    <div class="card" style="border-top:3px solid #06b6d4;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="color:#06b6d4; margin:0;">🚚 Inventario Recibido (Inicio Jornada)</h3>
         <button type="button" class="btn btn-cyan" style="width:auto; padding:5px 10px; font-size:0.76rem;" onclick="saveInitialStock()">💾 Fijar Stock</button>
       </div>
-      <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">Ingresa el material cargado en unidad hoy (se descontará automáticamente):</div>
       <div class="grid-3">
-        <div><label>Drop Recibido (m)</label><input type="number" id="stkDrop" value="1000" min="0" /></div>
-        <div><label>Conect. SC/APC</label><input type="number" id="stkConn" value="20" min="0" /></div>
+        <div><label>Drop (m)</label><input type="number" id="stkDrop" value="1000" min="0" /></div>
+        <div><label>Conectores</label><input type="number" id="stkConn" value="20" min="0" /></div>
         <div><label>Tensores</label><input type="number" id="stkTens" value="20" min="0" /></div>
       </div>
       <div class="grid-3">
         <div><label>Rosetas</label><input type="number" id="stkRos" value="10" min="0" /></div>
         <div><label>Patchcords</label><input type="number" id="stkPatch" value="10" min="0" /></div>
-        <div><label>Mangas / Grapas</label><input type="number" id="stkMisc" value="50" min="0" /></div>
+        <div><label>Grapas/Mangas</label><input type="number" id="stkMisc" value="50" min="0" /></div>
       </div>
-      <div style="border-top:1px dashed #334155; margin:6px 0; padding-top:6px; font-size:0.75rem; color:#10b981; font-weight:700;">Stock Construcción Planta Externa (OSP):</div>
       <div class="grid-3">
-        <div><label>Bobina ADSS (m)</label><input type="number" id="stkAdss" value="2000" min="0" /></div>
-        <div><label>Herrajes Susp.</label><input type="number" id="stkSusp" value="30" min="0" /></div>
-        <div><label>Herrajes Reten.</label><input type="number" id="stkRet" value="20" min="0" /></div>
+        <div><label>ADSS Obra (m)</label><input type="number" id="stkAdss" value="2000" min="0" /></div>
+        <div><label>H. Suspensión</label><input type="number" id="stkSusp" value="30" min="0" /></div>
+        <div><label>H. Retención</label><input type="number" id="stkRet" value="20" min="0" /></div>
       </div>
     </div>
 
-    <div class="card" style="border-top:3px solid #f59e0b; background:#162033;">
+    <div class="card" style="border-top:3px solid #f59e0b;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="color:#f59e0b; margin:0;">📦 Balance de Materiales Hoy</h3>
         <button type="button" class="btn btn-whatsapp" style="width:auto; padding:5px 10px; font-size:0.76rem;" onclick="shareDailyMaterialsWhatsApp()">📲 Enviar Cierre</button>
       </div>
-      <div id="dailyMaterialsBox" style="font-size:0.84rem; line-height:1.5; color:#e2e8f0;">
-        Calculando consumo del día...
-      </div>
+      <div id="dailyMaterialsBox"></div>
     </div>
 
     <div class="grid-2" style="margin-bottom:12px;">
@@ -433,42 +362,42 @@
       <button type="button" class="btn btn-whatsapp" onclick="exportGlobalPdf()">📄 Exportar PDF</button>
     </div>
     <div id="globalLogsContainer"></div>
+  </div>
+</div>
 
-    <div id="previewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.92); z-index:2000; overflow-y:auto; padding:16px;">
-      <div style="background:#ffffff; color:#0f172a; max-width:600px; margin:20px auto; border-radius:12px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
-                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:12px;">
-          <strong style="color:#0284c7; font-size:1.05rem;">VISTA PREVIA DEL REPORTE</strong>
-          <button type="button" onclick="closePreviewModal()" style="background:#f43f5e; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold;">✕</button>
-        </div>
-        <div id="previewContent" style="font-size:0.86rem; line-height:1.5;"></div>
-        <div class="grid-2" style="margin-top:16px;">
-          <button type="button" class="btn btn-dark" onclick="closePreviewModal()">Cerrar</button>
-          <button type="button" class="btn btn-whatsapp" id="btnPreviewExport">📤 Exportar / Enviar PDF</button>
-        </div>
-      </div>
+<div id="previewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.92); z-index:2000; overflow-y:auto; padding:16px;">
+  <div style="background:#ffffff; color:#0f172a; max-width:600px; margin:20px auto; border-radius:12px; padding:18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:12px;">
+      <strong style="color:#0284c7;">VISTA PREVIA DEL REPORTE</strong>
+      <button type="button" onclick="document.getElementById('previewModal').style.display='none'" style="background:#f43f5e; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold;">✕</button>
+    </div>
+    <div id="previewContent" style="font-size:0.86rem; line-height:1.5;"></div>
+    <div class="grid-2" style="margin-top:16px;">
+      <button type="button" class="btn btn-dark" onclick="document.getElementById('previewModal').style.display='none'">Cerrar</button>
+      <button type="button" class="btn btn-whatsapp" id="btnPreviewExport">📤 Exportar PDF</button>
     </div>
   </div>
 </div>
 
-<script>
-function openView(viewName) {
-  var screens = document.querySelectorAll('.view-screen');
-  for (var i = 0; i < screens.length; i++) {
-    screens.item(i).classList.remove('active');
-  }
-  var target = document.getElementById('view-' + viewName);
-  if (target) target.classList.add('active');
-  window.scrollTo(0, 0);
-  if (viewName === 'kmz' && typeof initKmzMap === 'function') initKmzMap();
-  if (viewName === 'logs' && typeof renderGlobalLogs === 'function') renderGlobalLogs();
-}
-</script>
+<div id="photoSourceModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.88); backdrop-filter:blur(6px); z-index:4000; padding:20px;">
+  <div style="max-width:360px; margin:30% auto 0; background:#0f172a; border:1.5px solid #06b6d4; border-radius:16px; padding:18px; text-align:center;">
+    <h3 style="color:#f8fafc; margin:0 0 6px;">Agregar Evidencia Fotográfica</h3>
+    <p style="color:#94a3b8; font-size:0.8rem; margin:0 0 14px;">Selecciona cómo deseas cargar la imagen:</p>
+    <button type="button" class="btn btn-cyan" style="padding:12px; margin-bottom:10px;" onclick="choosePhotoMethod('camera')">📷 Tomar Foto con Cámara</button>
+    <button type="button" class="btn btn-violet" style="padding:12px; margin-bottom:10px;" onclick="choosePhotoMethod('gallery')">🖼️ Subir desde Galería</button>
+    <button type="button" class="btn btn-dark" onclick="document.getElementById('photoSourceModal').style.display='none'">Cancelar</button>
+  </div>
+</div>
+
 <link rel="stylesheet" href="leaflet.css" />
 <script src="leaflet.js"></script>
 <script src="jszip.min.js"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="html5-qrcode.min.js"></script>
-<script src="app.js"></script>
-<script src="whatsapp.js"></script>
+<script src="core.js"></script>
+<script src="mod-install.js"></script>
+<script src="mod-faults.js"></script>
+<script src="mod-kmz.js"></script>
+<script src="mod-eng-logs.js"></script>
 </body>
 </html>
