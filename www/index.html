@@ -197,6 +197,19 @@
     <button type="button" class="btn btn-dark" onclick="document.getElementById('photoSourceModal').style.display='none'">Cancelar</button>
   </div>
 </div>
+<div id="previewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.94); z-index:3000; overflow-y:auto; padding:14px;">
+  <div style="background:#ffffff; color:#0f172a; max-width:580px; margin:15px auto; border-radius:12px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.7);">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:10px;">
+      <strong style="color:#0284c7; font-size:1rem;">VISTA PREVIA DEL REPORTE</strong>
+      <button type="button" onclick="closePreviewModal()" style="background:#f43f5e; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold;">✕</button>
+    </div>
+    <div id="previewContent" style="font-size:0.85rem; line-height:1.5;"></div>
+    <div class="grid-2" style="margin-top:14px;">
+      <button type="button" class="btn btn-dark" onclick="closePreviewModal()">Cerrar</button>
+      <button type="button" class="btn btn-whatsapp" id="btnPreviewExport">📤 Exportar PDF</button>
+    </div>
+  </div>
+</div>
 
 <script src="jspdf.umd.min.js"></script>
 <script src="html5-qrcode.min.js"></script>
