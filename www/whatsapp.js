@@ -882,3 +882,50 @@ initKmzMap = function() {
 
   document.head.appendChild(style);
 })();
+// =========================================================================
+// SELECTOR DUAL PARA FOTOGRAFÍAS: TOMAR CON CÁMARA O SUBIR DESDE GALERÍA
+// =========================================================================
+(function initPhotoSourceChooser() {
+  // Crear input secundario sin atributo capture para abrir Galería
+  var galInput = document.createElement('input');
+  galInput.type = 'file';
+  galInput.id = 'globalGalleryInput';
+  galInput.accept = 'image/*';
+  galInput.style.display = 'none';
+  galInput.onchange = function(e) { onPhotoCaptured(e); };
+  document.body.appendChild(galInput);
+
+  // Crear menú modal elegante
+  var modal = document.createElement('div');
+  modal.id = 'photoSourceModal';
+  modal.style.cssText = "display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.88); backdrop-filter:blur(6px); z-index:4000; padding:20px;";
+  modal.innerHTML =
+    '<div style="max-width:360px; margin:30% auto 0; background:#0f172a; border:1.5px solid #06b6d4; border-radius:16px; padding:18px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.7);">' +
+      '<h3 style="color:#f8fafc; margin:0 0 6px; font-size:1.02rem;">Agregar Evidencia Fotográfica</h3>' +
+      '<p style="color:#94a3b8; font-size:0.8rem; margin:0 0 14px;">Selecciona cómo deseas cargar la imagen:</p>' +
+      '<button type="button" class="btn btn-cyan" style="padding:12px; margin-bottom:10px; font-size:0.9rem;" onclick="choosePhotoMethod(\'camera\')">📷 Tomar Foto con Cámara</button>' +
+      '<button type="button" class="btn btn-violet" style="padding:12px; margin-bottom:10px; font-size:0.9rem;" onclick="choosePhotoMethod(\'gallery\')">🖼️ Subir desde Galería</button>' +
+      '<button type="button" class="btn btn-dark" style="padding:9px; font-size:0.82rem;" onclick="closePhotoSourceModal()">Cancelar</button>' +
+    '</div>';
+  document.body.appendChild(modal);
+})();
+
+capturePhoto = function(module, index) {
+  currentPhotoContext = { module: module, index: index };
+  var modal = document.getElementById('photoSourceModal');
+  if (modal) modal.style.display = 'block';
+};
+
+function choosePhotoMethod(method) {
+  closePhotoSourceModal();
+  if (method === 'camera') {
+    document.getElementById('globalCameraInput').click();
+  } else {
+    document.getElementById('globalGalleryInput').click();
+  }
+}
+
+function closePhotoSourceModal() {
+  var modal = document.getElementById('photoSourceModal');
+  if (modal) modal.style.display = 'none';
+}
