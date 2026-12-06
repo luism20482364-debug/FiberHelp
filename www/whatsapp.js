@@ -787,3 +787,98 @@ initKmzMap = function() {
 
   updateKmzSummary();
 };
+// =========================================================================
+// TEMA VISUAL PRO: FONDO TECNOLÓGICO CON SILUETAS DE FIBRA ÓPTICA Y LÁSER
+// =========================================================================
+(function applyFiberOpticProTheme() {
+  var svgBg =
+    "<svg xmlns='http://w3.org' width='420' height='420' viewBox='0 0 420 420'>" +
+      "<defs>" +
+        "<radialGradient id='glowCyan' cx='50%' cy='50%' r='50%'>" +
+          "<stop offset='0%' stop-color='#06b6d4' stop-opacity='0.35'/>" +
+          "<stop offset='100%' stop-color='#06b6d4' stop-opacity='0'/>" +
+        "</radialGradient>" +
+        "<radialGradient id='glowEmerald' cx='50%' cy='50%' r='50%'>" +
+          "<stop offset='0%' stop-color='#10b981' stop-opacity='0.30'/>" +
+          "<stop offset='100%' stop-color='#10b981' stop-opacity='0'/>" +
+        "</radialGradient>" +
+      "</defs>" +
+      "<rect width='420' height='420' fill='#040812'/>" +
+      "<path d='M0 60 H140 L180 100 H420' stroke='#0f294a' stroke-width='1.2' fill='none'/>" +
+      "<path d='M0 340 H220 L260 300 H420' stroke='#0f294a' stroke-width='1.2' fill='none'/>" +
+      "<path d='M80 0 V180 L120 220 V420' stroke='#0f294a' stroke-width='1.2' fill='none'/>" +
+      "<path d='M340 0 V130 L300 170 V420' stroke='#0f294a' stroke-width='1.2' fill='none'/>" +
+      "<path d='M-20 120 C 110 120, 150 260, 280 260 S 390 150, 440 150' stroke='#06b6d4' stroke-opacity='0.22' stroke-width='2' fill='none'/>" +
+      "<path d='M-20 132 C 110 132, 150 272, 280 272 S 390 162, 440 162' stroke='#38bdf8' stroke-opacity='0.14' stroke-width='1.2' fill='none'/>" +
+      "<path d='M-20 310 C 120 310, 190 180, 310 180 S 400 290, 440 290' stroke='#10b981' stroke-opacity='0.18' stroke-width='1.8' fill='none'/>" +
+      "<path d='M160 -20 C 160 110, 250 160, 250 290 S 180 390, 180 440' stroke='#8b5cf6' stroke-opacity='0.16' stroke-width='1.5' fill='none'/>" +
+      "<circle cx='180' cy='100' r='16' fill='url(#glowCyan)'/>" +
+      "<circle cx='180' cy='100' r='2.5' fill='#38bdf8' fill-opacity='0.75'/>" +
+      "<circle cx='280' cy='260' r='20' fill='url(#glowCyan)'/>" +
+      "<circle cx='280' cy='260' r='3' fill='#06b6d4' fill-opacity='0.85'/>" +
+      "<circle cx='310' cy='180' r='18' fill='url(#glowEmerald)'/>" +
+      "<circle cx='310' cy='180' r='2.8' fill='#10b981' fill-opacity='0.8'/>" +
+      "<circle cx='120' cy='220' r='14' fill='url(#glowEmerald)'/>" +
+      "<circle cx='120' cy='220' r='2.2' fill='#34d399' fill-opacity='0.7'/>" +
+    "</svg>";
+
+  var encodedSvg = "url(\"data:image/svg+xml;utf8," + encodeURIComponent(svgBg) + "\")";
+
+  var style = document.createElement('style');
+  style.innerHTML =
+    "body {" +
+      "background-color: #040812 !important;" +
+      "background-image: " + encodedSvg + " !important;" +
+      "background-repeat: repeat !important;" +
+      "background-attachment: fixed !important;" +
+      "background-size: 360px 360px !important;" +
+    "}" +
+    ".topbar {" +
+      "background: rgba(2, 6, 23, 0.88) !important;" +
+      "backdrop-filter: blur(12px) !important;" +
+      "-webkit-backdrop-filter: blur(12px) !important;" +
+      "border-bottom: 1px solid rgba(6, 182, 212, 0.35) !important;" +
+      "box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;" +
+    "}" +
+    ".logo-box {" +
+      "background: linear-gradient(135deg, #06b6d4, #0284c7, #1e1b4b) !important;" +
+      "border: 2px solid rgba(56, 189, 248, 0.7) !important;" +
+      "box-shadow: 0 0 28px rgba(6, 182, 212, 0.55), inset 0 0 12px rgba(255,255,255,0.25) !important;" +
+    "}" +
+    ".logo-box span {" +
+      "color: #ffffff !important;" +
+      "text-shadow: 0 2px 10px rgba(6, 182, 212, 0.9) !important;" +
+    "}" +
+    ".mission-card {" +
+      "backdrop-filter: blur(10px) !important;" +
+      "-webkit-backdrop-filter: blur(10px) !important;" +
+      "box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;" +
+      "transition: transform 0.15s ease, box-shadow 0.15s ease !important;" +
+    "}" +
+    ".mission-card:active {" +
+      "transform: scale(0.98) !important;" +
+    "}" +
+    ".card {" +
+      "background: rgba(15, 23, 42, 0.86) !important;" +
+      "backdrop-filter: blur(10px) !important;" +
+      "-webkit-backdrop-filter: blur(10px) !important;" +
+      "border: 1px solid rgba(51, 65, 85, 0.85) !important;" +
+      "box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;" +
+    "}" +
+    "input, select {" +
+      "background: rgba(9, 15, 29, 0.92) !important;" +
+      "border: 1px solid #334155 !important;" +
+      "transition: border-color 0.2s ease, box-shadow 0.2s ease !important;" +
+    "}" +
+    "input:focus, select:focus {" +
+      "outline: none !important;" +
+      "border-color: #06b6d4 !important;" +
+      "box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25) !important;" +
+    "}" +
+    ".btn {" +
+      "box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;" +
+      "letter-spacing: 0.2px !important;" +
+    "}";
+
+  document.head.appendChild(style);
+})();
