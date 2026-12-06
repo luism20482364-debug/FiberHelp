@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta name="referrer" content="no-referrer" />
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FiberHelp - Suite Integral de Fibra Óptica</title>
   <style>
@@ -54,7 +54,7 @@
     .tia-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
     .tia-btn { border: 2px solid transparent; border-radius: 8px; padding: 6px 2px; font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer; }
     .tia-btn.selected { border-color: #fff; transform: scale(1.06); }
-    #kmzMap { height: 300px; width: 100%; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px; z-index: 1; background: #162033; }
+    #kmzMap { height: 320px; width: 100%; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px; z-index: 1; background: #162033; }
     table.std-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
     table.std-table th, table.std-table td { border: 1px solid #334155; padding: 7px; text-align: left; }
     table.std-table th { background: #1e293b; color: #06b6d4; }
@@ -76,22 +76,22 @@
     <div class="hub-title">¿Qué operación vas a realizar hoy?</div>
     <div class="mission-card m-install" onclick="openView('install')">
       <div class="mission-icon">🔌</div>
-      <div><h3>Instalación FTTH / Acometidas</h3><p>Puerto NAP, potencia OPM, perfil WAN (PPPoE / IP Estática), GPS, fotos y Acta PDF.</p></div>
+      <div><h3>Instalación FTTH / Acometidas</h3><p>Puerto NAP, potencia OPM, perfil WAN, escáner ONT, fotos, firma y Acta PDF.</p></div>
     </div>
     <div class="mission-card m-faults" onclick="openView('faults')">
       <div class="mission-icon">🛠️</div>
-      <div><h3>Resolución de Fallas / Soporte</h3><p>Intermitencia, sin servicio, luz LED LOS, atenuación, cortes OTDR y colores TIA.</p></div>
+      <div><h3>Resolución de Fallas / Soporte</h3><p>Auto-llenado WhatsApp, OPM, cortes OTDR, TIA-598-C, materiales y firma.</p></div>
     </div>
     <div class="mission-card m-kmz" onclick="openView('kmz')">
       <div class="mission-icon">🗺️</div>
-      <div><h3>Despliegue y Construcción KMZ</h3><p>Mapa satelital, colores TIA para NAP/rutas, tipo de cable, certificación y archivo .KMZ.</p></div>
+      <div><h3>Despliegue y Construcción KMZ</h3><p>Mapa, colores TIA, herrajes, reservas cocas, certificación y archivo .KMZ.</p></div>
     </div>
     <div class="mission-card m-eng" onclick="openView('eng')">
       <div class="mission-icon">📐</div>
-      <div><h3>Ingeniería y Diseño de Red</h3><p>Presupuesto óptico PON, vanos/flecha ADSS, tabla ITU-T, OTDR y conversor dBm/mW.</p></div>
+      <div><h3>Ingeniería y Diseño de Red</h3><p>Presupuesto óptico PON, vanos ADSS, capacidad OLT y Memoria Descriptiva PDF.</p></div>
     </div>
     <button type="button" class="btn btn-dark" style="margin-top:6px; padding:13px;" onclick="openView('logs')">
-      📂 Bitácora Global y Reportes Guardados (<span id="globalLogCount">0</span>)
+      📂 Bitácora Global y Control de Inventario (<span id="globalLogCount">0</span>)
     </button>
   </div>
 </div>
@@ -106,95 +106,17 @@
     <div class="card" style="border-top:3px solid #06b6d4;">
       <h3 style="color:#06b6d4;">1. Punto de Conexión (Caja NAP)</h3>
       <div class="grid-2">
-        <div><label>Código Caja NAP</label><input type="text" id="instNapCode" placeholder="Ej. NAP-04" /></div>
+        <div>
+          <label>Código Caja NAP</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="instNapCode" placeholder="Ej. NAP-04" style="margin-bottom:0;" />
+            <button type="button" class="btn btn-cyan" style="width:auto; padding:0 10px;" onclick="checkNapPortsCloud()">☁️ Ver</button>
+          </div>
+        </div>
         <div><label>Puerto</label><select id="instNapPort"><option>Puerto 1</option><option>Puerto 2</option><option>Puerto 3</option><option>Puerto 4</option><option>Puerto 5</option><option>Puerto 6</option><option>Puerto 7</option><option>Puerto 8</option><option>Puerto 9</option><option>Puerto 10</option><option>Puerto 11</option><option>Puerto 12</option><option>Puerto 13</option><option>Puerto 14</option><option>Puerto 15</option><option>Puerto 16</option></select></div>
       </div>
+      <div id="napCloudStatus" style="display:none; background:#162033; border:1px solid #06b6d4; border-radius:8px; padding:9px; font-size:0.8rem; margin-bottom:10px;"></div>
       <div class="grid-2">
-        <div><label>Potencia Salida (dBm)</label><input type="number" id="instNapPower" step="0.01" value="-16.40" oninput="calcInstallOptical()" /></div>
-        <div><label>N° Precinto</label><input type="text" id="instSeal" placeholder="PRC-88412" /></div>
-      </div>
-      <label>GPS Caja NAP</label>
-      <div class="grid-2">
-        <input type="text" id="instNapGps" placeholder="Lat, Lon" readonly />
-        <button type="button" class="btn btn-cyan" onclick="fillGps('instNapGps')">📍 Capturar GPS NAP</button>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #8b5cf6;">
-      <h3 style="color:#8b5cf6;">2. Cliente y Perfil WAN</h3>
-      <div class="grid-2">
-  <div>
-  <label>Serial ONT (GPON SN)</label>
-  <div style="display:flex; gap:5px;">
-    <input type="text" id="instOntSn" placeholder="HWTC48A92B1C" style="margin-bottom:0;" />
-    <button type="button" class="btn btn-cyan" style="width:auto; padding:0 12px;" onclick="startOntScanner()">📷</button>
-  </div>
-</div>
-
-  <div><label>Plan</label><input type="text" id="instPlan" placeholder="300 Mbps" /></div>
-</div>
-<label>Dirección de Domicilio</label>
-<input type="text" id="instAddress" placeholder="Ej. Urb. El Bosque, Calle 4, Casa 12" />
-
-      <div class="grid-2">
-        <div><label>Titular</label><input type="text" id="instClient" placeholder="Carlos Mendoza" /></div>
-        <div><label>Cédula / Contrato</label><input type="text" id="instDoc" placeholder="V-18.452.910" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Serial ONT</label><input type="text" id="instOntSn" placeholder="HWTC48A92B1C" /></div>
-        <div><label>Plan</label><input type="text" id="instPlan" placeholder="300 Mbps" /></div>
-      </div>
-      <label>Perfil de Red</label>
-      <select id="instWanProfile" onchange="renderInstallWanFields()">
-        <option value="PPPoE">PPPoE</option><option value="IP Estática">IP Estática</option><option value="DHCP / IPoE">DHCP / IPoE</option><option value="Bridge">Bridge</option>
-      </select>
-      <div id="instWanExtra"></div>
-      <label>GPS Domicilio</label>
-      <div class="grid-2">
-        <input type="text" id="instClientGps" placeholder="Lat, Lon" readonly />
-        <button type="button" class="btn btn-violet" onclick="fillGps('instClientGps')">🏠 Capturar GPS Casa</button>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">3. Certificación OPM Roseta</h3>
-      <div class="grid-2">
-        <div><label>Potencia Llegada (dBm)</label><input type="number" id="instOntPower" step="0.01" value="-17.15" oninput="calcInstallOptical()" /></div>
-        <div><label>Metros Drop</label><input type="number" id="instDropMeters" value="85" /></div>
-      </div>
-      <div class="result-box" id="instOpticalResult"></div>
-    </div>
-    <div class="card" style="border-top:3px solid #06b6d4;">
-      <h3 style="color:#06b6d4;">3.5 Materiales Consumidos en Instalación</h3>
-      <div class="grid-3">
-        <div><label>Conect. SC/APC</label><input type="number" id="matInstConn" value="2" min="0" /></div>
-        <div><label>Tensores/Herrajes</label><input type="number" id="matInstTens" value="2" min="0" /></div>
-        <div><label>Roseta Óptica</label><input type="number" id="matInstRos" value="1" min="0" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Patchcord SC/APC</label><input type="number" id="matInstPatch" value="1" min="0" /></div>
-        <div><label>Precintos / Grapas</label><input type="number" id="matInstStrap" value="6" min="0" /></div>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #f59e0b;">
-      <h3 style="color:#f59e0b;">4. Evidencia Fotográfica</h3>
-      <div class="photo-grid" id="instPhotoGrid"></div>
-      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto('install')">➕ Agregar Foto Adicional</button>
-    </div>
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">5. Firma de Conformidad del Abonado</h3>
-      <canvas id="sigCanvasInstall" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
-      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasInstall')">🧹 Limpiar Firma</button>
-    </div>
-
-    <div class="grid-2">
-      <button type="button" class="btn btn-emerald" onclick="saveInstallationActa(false)">💾 Guardar Acta</button>
-      <button type="button" class="btn btn-whatsapp" onclick="saveInstallationActa(true)">📤 Generar PDF</button>
-    </div>
-  </div>
-</div>
-
 <div id="view-faults" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
@@ -205,7 +127,7 @@
     <div class="card" style="border-top:3px solid #f97316;">
       <h3 style="color:#f97316;">0. Ticket y Falla Reportada</h3>
       <button type="button" class="btn btn-whatsapp" style="margin-bottom:10px;" onclick="autoFillFaultFromWhatsApp()">
-  📋       Pegar Reporte de WhatsApp y Auto-llenar
+        📋 Pegar Reporte de WhatsApp y Auto-llenar
       </button>
       <div class="grid-2">
         <div><label>N° Ticket</label><input type="text" id="fltTicket" placeholder="TCK-8492" /></div>
@@ -249,6 +171,7 @@
       <input type="number" id="fltFiberNum" min="1" max="288" value="27" oninput="calcFaultTia()" />
       <div class="result-box" id="fltTiaResult"></div>
     </div>
+
     <div class="card" style="border-top:3px solid #f59e0b;">
       <h3 style="color:#f59e0b;">3.5 Materiales Usados en Reparación</h3>
       <div class="grid-3">
@@ -268,6 +191,7 @@
       <div class="photo-grid" id="fltPhotoGrid" style="margin-top:10px;"></div>
       <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto('fault')">➕ Agregar Foto</button>
     </div>
+
     <div class="card" style="border-top:3px solid #10b981;">
       <h3 style="color:#10b981;">5. Firma de Conformidad del Cliente</h3>
       <canvas id="sigCanvasFault" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
@@ -289,14 +213,14 @@
   </div>
   <div class="container">
     <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">1. Color TIA y Tipo de Cable</h3>
+      <h3 style="color:#10b981;">1. Color TIA, Herrajes y Tipo de Cable</h3>
       <div class="tia-palette" id="kmzTiaPalette"></div>
       <div class="grid-2">
         <div><label>Tipo Cable</label><select id="kmzCableType" onchange="toggleCustomCable()"><option value="ADSS Span 100m">ADSS Span 100m</option><option value="ADSS Span 200m">ADSS Span 200m</option><option value="Figura 8">Figura 8</option><option value="Subterráneo">Subterráneo</option><option value="Personalizado">Escribir manual...</option></select></div>
         <div><label>Hilos</label><select id="kmzFiberCap"><option>12H</option><option selected>24H</option><option>48H</option><option>96H</option></select></div>
       </div>
       <div id="kmzCustomCableBox" style="display:none;"><input type="text" id="kmzCustomCableText" placeholder="Tipo de fibra..." /></div>
-            <div class="grid-3">
+      <div class="grid-3">
         <div>
           <label>Tipo Poste</label>
           <select id="kmzPoleType">
@@ -321,7 +245,6 @@
           <input type="number" id="kmzReserveM" value="0" min="0" step="5" />
         </div>
       </div>
-
       <div id="kmzMap"></div>
       <div class="grid-2" style="margin-bottom:8px;">
         <button type="button" class="btn btn-dark" onclick="centerMapGps(false)">🎯 Mi GPS</button>
@@ -349,18 +272,13 @@
       <div class="grid-2" id="certPortsGrid"></div>
       <button type="button" class="btn btn-cyan" onclick="savePortCertification()">💾 Guardar Certificación</button>
     </div>
-
-    <button type="button" class="btn btn-whatsapp" style="padding:13px;" onclick="exportAndShareKmz()">📦 Exportar Archivo .KMZ</button>
-  </div>
-</div>
-
-<div id="view-eng" class="view-screen">
+    <div id="view-eng" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Ingeniería y Diseño</h2>
     <span class="badge-pill" style="background:#8b5cf6; color:#fff;">Diseño</span>
   </div>
-    <div class="container">
+  <div class="container">
     <div class="card" style="border-top:3px solid #06b6d4;">
       <h3 style="color:#06b6d4;">1. Presupuesto Óptico PON</h3>
       <div class="grid-2">
@@ -374,48 +292,37 @@
       </div>
       <div class="grid-3">
         <div><label>Conect.</label><input type="number" id="engConn" value="2" oninput="calcEngBudget()" /></div>
-             <div>
-       <label>Split N1 / Tap</label>
-       <select id="engSp1" onchange="calcEngBudget()">
-         <option value="0">Ninguno (0 dB)</option>
-         <option value="3.5">1:2 Balanceado (3.5 dB)</option>
-         <option value="7.2" selected>1:4 Balanceado (7.2 dB)</option>
-         <option value="10.5">1:8 Balanceado (10.5 dB)</option>
-         <option value="13.8">1:16 Balanceado (13.8 dB)</option>
-         <option value="0.7">Tap 10/90 Paso (0.7 dB)</option>
-         <option value="10.8">Tap 10/90 Deriv (10.8 dB)</option>
-         <option value="1.2">Tap 20/80 Paso (1.2 dB)</option>
-         <option value="7.5">Tap 20/80 Deriv (7.5 dB)</option>
-         <option value="1.8">Tap 30/70 Paso (1.8 dB)</option>
-         <option value="5.6">Tap 30/70 Deriv (5.6 dB)</option>
-         <option value="2.5">Tap 40/60 Paso (2.5 dB)</option>
-         <option value="4.3">Tap 40/60 Deriv (4.3 dB)</option>
-       </select>
-     </div>
-     <div>
-       <label>Split N2 / NAP</label>
-       <select id="engSp2" onchange="calcEngBudget()">
-         <option value="0">Ninguno (0 dB)</option>
-         <option value="3.5">1:2 Balanceado (3.5 dB)</option>
-         <option value="7.2">1:4 Balanceado (7.2 dB)</option>
-         <option value="10.5" selected>1:8 Balanceado (10.5 dB)</option>
-         <option value="13.8">1:16 Balanceado (13.8 dB)</option>
-         <option value="17.2">1:32 Balanceado (17.2 dB)</option>
-       </select>
-     </div>
-
+        <div>
+          <label>Split N1 / Tap</label>
+          <select id="engSp1" onchange="calcEngBudget()">
+            <option value="0">Ninguno (0 dB)</option>
+            <option value="3.5">1:2 Balanceado (3.5 dB)</option>
+            <option value="7.2" selected>1:4 Balanceado (7.2 dB)</option>
+            <option value="10.5">1:8 Balanceado (10.5 dB)</option>
+            <option value="13.8">1:16 Balanceado (13.8 dB)</option>
+            <option value="0.7">Tap 10/90 Paso (0.7 dB)</option>
+            <option value="10.8">Tap 10/90 Deriv (10.8 dB)</option>
+            <option value="1.2">Tap 20/80 Paso (1.2 dB)</option>
+            <option value="7.5">Tap 20/80 Deriv (7.5 dB)</option>
+            <option value="1.8">Tap 30/70 Paso (1.8 dB)</option>
+            <option value="5.6">Tap 30/70 Deriv (5.6 dB)</option>
+            <option value="2.5">Tap 40/60 Paso (2.5 dB)</option>
+            <option value="4.3">Tap 40/60 Deriv (4.3 dB)</option>
+          </select>
+        </div>
+        <div>
+          <label>Split N2 / NAP</label>
+          <select id="engSp2" onchange="calcEngBudget()">
+            <option value="0">Ninguno (0 dB)</option>
+            <option value="3.5">1:2 Balanceado (3.5 dB)</option>
+            <option value="7.2">1:4 Balanceado (7.2 dB)</option>
+            <option value="10.5" selected>1:8 Balanceado (10.5 dB)</option>
+            <option value="13.8">1:16 Balanceado (13.8 dB)</option>
+            <option value="17.2">1:32 Balanceado (17.2 dB)</option>
+          </select>
+        </div>
       </div>
       <div class="result-box" id="engBudgetResult"></div>
-          <div class="card" style="border-top:3px solid #25D366;">
-      <h3 style="color:#25D366;">5. Exportar Memoria Descriptiva (PDF)</h3>
-      <div class="grid-2">
-        <div><label>Nombre del Proyecto</label><input type="text" id="engProjName" placeholder="Ej. Despliegue FTTH El Samán" /></div>
-        <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
-      </div>
-      <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">
-        📄 Generar y Compartir Memoria Descriptiva PDF
-      </button>
-    </div>
     </div>
 
     <div class="card" style="border-top:3px solid #f59e0b;">
@@ -433,7 +340,14 @@
 
     <div class="card" style="border-top:3px solid #10b981;">
       <h3 style="color:#10b981;">3. Conversor dBm ↔ mW</h3>
-          <div class="card" style="border-top:3px solid #8b5cf6;">
+      <div class="grid-2">
+        <div><label>dBm</label><input type="number" id="engDbm" step="0.1" value="-18" oninput="engFromDbm()" /></div>
+        <div><label>mW</label><input type="number" id="engMw" step="0.0001" oninput="engFromMw()" /></div>
+      </div>
+      <div class="result-box" id="engUwResult"></div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #8b5cf6;">
       <h3 style="color:#8b5cf6;">4. Dimensionamiento OLT y Capacidad PON</h3>
       <div class="grid-2">
         <div><label>Casas/Locales (HP)</label><input type="number" id="engHp" value="512" min="1" oninput="calcEngCapacity()" /></div>
@@ -460,11 +374,15 @@
       <div class="result-box" id="engCapacityResult"></div>
     </div>
 
+    <div class="card" style="border-top:3px solid #25D366;">
+      <h3 style="color:#25D366;">5. Exportar Memoria Descriptiva (PDF)</h3>
       <div class="grid-2">
-        <div><label>dBm</label><input type="number" id="engDbm" step="0.1" value="-18" oninput="engFromDbm()" /></div>
-        <div><label>mW</label><input type="number" id="engMw" step="0.0001" oninput="engFromMw()" /></div>
+        <div><label>Nombre del Proyecto</label><input type="text" id="engProjName" placeholder="Ej. Despliegue FTTH El Samán" /></div>
+        <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
       </div>
-      <div class="result-box" id="engUwResult"></div>
+      <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">
+        📄 Generar y Compartir Memoria Descriptiva PDF
+      </button>
     </div>
   </div>
 </div>
@@ -472,15 +390,11 @@
 <div id="view-logs" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
-    <h2>Bitácora de Campo</h2>
+    <h2>Bitácora e Inventario</h2>
     <span class="badge-pill" style="background:#10b981;">Historial</span>
   </div>
   <div class="container">
-    <div class="grid-2" style="margin-bottom:12px;">
-      <button type="button" class="btn btn-emerald" onclick="exportGlobalCsv()">📊 Exportar CSV</button>
-      <button type="button" class="btn btn-whatsapp" onclick="exportGlobalPdf()">📄 Exportar PDF</button>
-    </div>
-        <div class="card" style="border-top:3px solid #06b6d4; background:#0f172a;">
+    <div class="card" style="border-top:3px solid #06b6d4; background:#0f172a;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="color:#06b6d4; margin:0;">🚚 Inventario Recibido (Inicio Jornada)</h3>
         <button type="button" class="btn btn-cyan" style="width:auto; padding:5px 10px; font-size:0.76rem;" onclick="saveInitialStock()">💾 Fijar Stock</button>
@@ -504,9 +418,9 @@
       </div>
     </div>
 
-        <div class="card" style="border-top:3px solid #f59e0b; background:#162033;">
+    <div class="card" style="border-top:3px solid #f59e0b; background:#162033;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3 style="color:#f59e0b; margin:0;">📦 Resumen de Materiales Gastados Hoy</h3>
+        <h3 style="color:#f59e0b; margin:0;">📦 Balance de Materiales Hoy</h3>
         <button type="button" class="btn btn-whatsapp" style="width:auto; padding:5px 10px; font-size:0.76rem;" onclick="shareDailyMaterialsWhatsApp()">📲 Enviar Cierre</button>
       </div>
       <div id="dailyMaterialsBox" style="font-size:0.84rem; line-height:1.5; color:#e2e8f0;">
@@ -514,10 +428,15 @@
       </div>
     </div>
 
+    <div class="grid-2" style="margin-bottom:12px;">
+      <button type="button" class="btn btn-emerald" onclick="exportGlobalCsv()">📊 Exportar CSV</button>
+      <button type="button" class="btn btn-whatsapp" onclick="exportGlobalPdf()">📄 Exportar PDF</button>
+    </div>
     <div id="globalLogsContainer"></div>
-        <div id="previewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.92); z-index:2000; overflow-y:auto; padding:16px;">
+
+    <div id="previewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.92); z-index:2000; overflow-y:auto; padding:16px;">
       <div style="background:#ffffff; color:#0f172a; max-width:600px; margin:20px auto; border-radius:12px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,0.6);">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:12px;">
           <strong style="color:#0284c7; font-size:1.05rem;">VISTA PREVIA DEL REPORTE</strong>
           <button type="button" onclick="closePreviewModal()" style="background:#f43f5e; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold;">✕</button>
         </div>
@@ -531,8 +450,6 @@
   </div>
 </div>
 
-<link rel="stylesheet" href="https://unpkg.com" media="print" onload="this.media='all'" />
-<script src="https://unpkg.com" defer></script>
 <script>
 function openView(viewName) {
   var screens = document.querySelectorAll('.view-screen');
@@ -545,15 +462,6 @@ function openView(viewName) {
   if (viewName === 'kmz' && typeof initKmzMap === 'function') initKmzMap();
   if (viewName === 'logs' && typeof renderGlobalLogs === 'function') renderGlobalLogs();
 }
-  <div id="scannerModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.95); z-index:3000; padding:16px; text-align:center;">
-  <div style="max-width:450px; margin:30px auto; background:#0f172a; border:2px solid #06b6d4; border-radius:14px; padding:14px;">
-    <h3 style="color:#06b6d4; margin:0 0 10px;">Apunta al Código de Barras / QR de la ONT</h3>
-    <video id="scannerVideo" autoplay playsinline style="width:100%; height:260px; object-fit:cover; border-radius:8px; background:#000; border:1px solid #334155;"></video>
-    <div id="scannerStatus" style="font-size:0.8rem; color:#94a3b8; margin:8px 0;">Buscando código de barras o QR...</div>
-    <button type="button" class="btn btn-rose" style="width:100%; padding:10px;" onclick="stopOntScanner()">Cancelar Escaneo</button>
-  </div>
-</div>
-
 </script>
 <link rel="stylesheet" href="leaflet.css" />
 <script src="leaflet.js"></script>
