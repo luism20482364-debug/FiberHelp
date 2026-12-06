@@ -12,14 +12,14 @@
       color: #f8fafc;
       padding-bottom: 40px;
       background-color: #040812;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23040812'/%3E%3Cpath d='M0 50 H130 L170 90 H400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M0 330 H210 L250 290 H400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M70 0 V170 L110 210 V400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M330 0 V120 L290 160 V400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M-20 110 C 100 110, 140 250, 270 250 S 380 140, 420 140' stroke='%2306b6d4' stroke-opacity='0.28' stroke-width='2.2' fill='none'/%3E%3Cpath d='M-20 122 C 100 122, 140 262, 270 262 S 380 152, 420 152' stroke='%2338bdf8' stroke-opacity='0.16' stroke-width='1.2' fill='none'/%3E%3Cpath d='M-20 300 C 110 300, 180 170, 300 170 S 390 280, 420 280' stroke='%2310b981' stroke-opacity='0.24' stroke-width='2' fill='none'/%3E%3Cpath d='M150 -20 C 150 100, 240 150, 240 280 S 170 380, 170 420' stroke='%238b5cf6' stroke-opacity='0.20' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='170' cy='90' r='3.5' fill='%2338bdf8' fill-opacity='0.85'/%3E%3Ccircle cx='270' cy='250' r='4' fill='%2306b6d4' fill-opacity='0.9'/%3E%3Ccircle cx='300' cy='170' r='3.5' fill='%2310b981' fill-opacity='0.85'/%3E%3Ccircle cx='110' cy='210' r='3' fill='%2334d399' fill-opacity='0.8'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23040812'/%3E%3Cpath d='M0 50 H130 L170 90 H400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M0 330 H210 L250 290 H400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M70 0 V170 L110 210 V400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M330 0 V120 L290 160 V400' stroke='%230f294a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M-20 110 C 100 110, 140 250, 270 250 S 380 140, 420 140' stroke='%2306b6d4' stroke-opacity='0.28' stroke-width='2.2' fill='none'/%3E%3Cpath d='M-20 300 C 110 300, 180 170, 300 170 S 390 280, 420 280' stroke='%2310b981' stroke-opacity='0.24' stroke-width='2' fill='none'/%3E%3Cpath d='M150 -20 C 150 100, 240 150, 240 280 S 170 380, 170 420' stroke='%238b5cf6' stroke-opacity='0.20' stroke-width='1.6' fill='none'/%3E%3Ccircle cx='170' cy='90' r='3.5' fill='%2338bdf8' fill-opacity='0.85'/%3E%3Ccircle cx='270' cy='250' r='4' fill='%2306b6d4' fill-opacity='0.9'/%3E%3Ccircle cx='300' cy='170' r='3.5' fill='%2310b981' fill-opacity='0.85'/%3E%3C/svg%3E");
       background-repeat: repeat;
       background-attachment: fixed;
       background-size: 360px 360px;
     }
     .view-screen { display: none; }
     .view-screen.active { display: block; }
-    .topbar { background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(10px); padding: 12px 14px; border-bottom: 1px solid rgba(6, 182, 212, 0.35); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
+    .topbar { background: rgba(2, 6, 23, 0.92); backdrop-filter: blur(10px); padding: 12px 14px; border-bottom: 1px solid rgba(6, 182, 212, 0.35); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
     .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .topbar h2 { margin: 0; font-size: 1rem; color: #fff; }
     .badge-pill { font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 20px; text-transform: uppercase; color: #020617; }
@@ -96,6 +96,110 @@
       <div class="mission-icon">🗺️</div>
       <div><h3>Despliegue y Construcción KMZ</h3><p>Mapa, colores TIA, herrajes, reservas cocas, certificación y archivo .KMZ.</p></div>
     </div>
+    <div class="mission-card m-eng" onclick="openView('eng')">
+      <div class="mission-icon">📐</div>
+<div id="view-install" class="view-screen">
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
+    <h2>Instalación FTTH</h2>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveInstallationActa(false)">💾 Guardar</button>
+  </div>
+  <div class="container">
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">1. Punto de Conexión (Caja NAP)</h3>
+      <div class="grid-2">
+        <div>
+          <label>Código Caja NAP</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="instNapCode" placeholder="Ej. NAP-04" style="margin-bottom:0;" />
+            <button type="button" class="btn btn-cyan" style="width:auto; padding:0 10px;" onclick="checkNapPortsCloud()">☁️ Ver</button>
+          </div>
+        </div>
+        <div><label>Puerto</label><select id="instNapPort"><option>Puerto 1</option><option>Puerto 2</option><option>Puerto 3</option><option>Puerto 4</option><option>Puerto 5</option><option>Puerto 6</option><option>Puerto 7</option><option>Puerto 8</option><option>Puerto 9</option><option>Puerto 10</option><option>Puerto 11</option><option>Puerto 12</option><option>Puerto 13</option><option>Puerto 14</option><option>Puerto 15</option><option>Puerto 16</option></select></div>
+      </div>
+      <div id="napCloudStatus" style="display:none; background:#162033; border:1px solid #06b6d4; border-radius:8px; padding:9px; font-size:0.8rem; margin-bottom:10px;"></div>
+      <div class="grid-2">
+        <div><label>Potencia Salida (dBm)</label><input type="number" id="instNapPower" step="0.01" value="-16.40" oninput="calcInstallOptical()" /></div>
+        <div><label>N° Precinto</label><input type="text" id="instSeal" placeholder="PRC-88412" /></div>
+      </div>
+      <label>GPS Caja NAP</label>
+      <div class="grid-2">
+        <input type="text" id="instNapGps" placeholder="Lat, Lon" readonly />
+        <button type="button" class="btn btn-cyan" onclick="fillGps('instNapGps')">📍 Capturar GPS NAP</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #8b5cf6;">
+      <h3 style="color:#8b5cf6;">2. Abonado y Perfil WAN</h3>
+      <div class="grid-2">
+        <div><label>Titular</label><input type="text" id="instClient" placeholder="Carlos Mendoza" /></div>
+        <div><label>Cédula / Contrato</label><input type="text" id="instDoc" placeholder="V-18.452.910" /></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Serial ONT (GPON SN)</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="instOntSn" placeholder="HWTC48A92B1C" style="margin-bottom:0;" />
+            <button type="button" class="btn btn-cyan" style="width:auto; padding:0 12px;" onclick="startOntScanner()">📷</button>
+          </div>
+        </div>
+        <div><label>Plan Contratado</label><input type="text" id="instPlan" placeholder="300 Mbps" /></div>
+      </div>
+      <label>Dirección de Domicilio</label>
+      <input type="text" id="instAddress" placeholder="Ej. Urb. El Bosque, Calle 4, Casa 12" />
+      <label>Perfil de Red</label>
+      <select id="instWanProfile" onchange="renderInstallWanFields()">
+        <option value="PPPoE">PPPoE</option><option value="IP Estática">IP Estática</option><option value="DHCP / IPoE">DHCP / IPoE</option><option value="Bridge">Bridge</option>
+      </select>
+      <div id="instWanExtra"></div>
+      <label>GPS Domicilio</label>
+      <div class="grid-2">
+        <input type="text" id="instClientGps" placeholder="Lat, Lon" readonly />
+        <button type="button" class="btn btn-violet" onclick="fillGps('instClientGps')">🏠 Capturar GPS Casa</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">3. Certificación OPM Roseta</h3>
+      <div class="grid-2">
+        <div><label>Potencia Llegada (dBm)</label><input type="number" id="instOntPower" step="0.01" value="-17.15" oninput="calcInstallOptical()" /></div>
+        <div><label>Metros Drop</label><input type="number" id="instDropMeters" value="85" /></div>
+      </div>
+      <div class="result-box" id="instOpticalResult"></div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">3.5 Materiales Consumidos en Instalación</h3>
+      <div class="grid-3">
+        <div><label>Conect. SC/APC</label><input type="number" id="matInstConn" value="2" min="0" /></div>
+        <div><label>Tensores/Herrajes</label><input type="number" id="matInstTens" value="2" min="0" /></div>
+        <div><label>Roseta Óptica</label><input type="number" id="matInstRos" value="1" min="0" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Patchcord SC/APC</label><input type="number" id="matInstPatch" value="1" min="0" /></div>
+        <div><label>Precintos / Grapas</label><input type="number" id="matInstStrap" value="6" min="0" /></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #f59e0b;">
+      <h3 style="color:#f59e0b;">4. Evidencia Fotográfica</h3>
+      <div class="photo-grid" id="instPhotoGrid"></div>
+      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto('install')">➕ Agregar Foto Adicional</button>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">5. Firma de Conformidad del Abonado</h3>
+      <canvas id="sigCanvasInstall" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
+      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasInstall')">🧹 Limpiar Firma</button>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" class="btn btn-emerald" onclick="saveInstallationActa(false)">💾 Guardar Acta</button>
+      <button type="button" class="btn btn-whatsapp" onclick="saveInstallationActa(true)">📤 Generar PDF</button>
+    </div>
+  </div>
+</div>
+
 <div id="view-faults" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
@@ -105,9 +209,7 @@
   <div class="container">
     <div class="card" style="border-top:3px solid #f97316;">
       <h3 style="color:#f97316;">0. Ticket y Falla Reportada</h3>
-      <button type="button" class="btn btn-whatsapp" style="margin-bottom:10px;" onclick="autoFillFaultFromWhatsApp()">
-        📋 Pegar Reporte de WhatsApp y Auto-llenar
-      </button>
+      <button type="button" class="btn btn-whatsapp" style="margin-bottom:10px;" onclick="autoFillFaultFromWhatsApp()">📋 Pegar Reporte de WhatsApp y Auto-llenar</button>
       <div class="grid-2">
         <div><label>N° Ticket</label><input type="text" id="fltTicket" placeholder="TCK-8492" /></div>
         <div><label>Teléfono</label><input type="tel" id="fltPhone" placeholder="0412-5559876" /></div>
@@ -148,43 +250,7 @@
     <div class="card" style="border-top:3px solid #8b5cf6;">
       <h3 style="color:#8b5cf6;">3. Hilo TIA-598-C (1-288)</h3>
       <input type="number" id="fltFiberNum" min="1" max="288" value="27" oninput="calcFaultTia()" />
-      <div class="result-box" id="fltTiaResult"></div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #f59e0b;">
-      <h3 style="color:#f59e0b;">3.5 Materiales Usados en Reparación</h3>
-      <div class="grid-3">
-        <div><label>Conect. SC/APC</label><input type="number" id="matFltConn" value="1" min="0" /></div>
-        <div><label>Mangas Fusión</label><input type="number" id="matFltSleeve" value="0" min="0" /></div>
-        <div><label>Tensores</label><input type="number" id="matFltTens" value="0" min="0" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Metros Drop Reemp.</label><input type="number" id="matFltDrop" value="0" min="0" /></div>
-        <div><label>Roseta / Acoplador</label><input type="number" id="matFltRos" value="0" min="0" /></div>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">4. Checklist y Evidencia</h3>
-      <div id="fltChecklistBox"></div>
-      <div class="photo-grid" id="fltPhotoGrid" style="margin-top:10px;"></div>
-      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraPhoto('fault')">➕ Agregar Foto</button>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">5. Firma de Conformidad del Cliente</h3>
-      <canvas id="sigCanvasFault" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
-      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasFault')">🧹 Limpiar Firma</button>
-    </div>
-
-    <div class="grid-2">
-      <button type="button" class="btn btn-emerald" onclick="saveFaultReport(false)">💾 Guardar Ticket</button>
-      <button type="button" class="btn btn-whatsapp" onclick="saveFaultReport(true)">📤 Generar PDF</button>
-    </div>
-  </div>
-</div>
-
-<div id="view-kmz" class="view-screen">
+      <div id="view-kmz" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Construcción y KMZ</h2>
@@ -235,6 +301,7 @@
     <button type="button" class="btn btn-whatsapp" style="padding:13px;" onclick="exportAndShareKmz()">📦 Exportar Archivo .KMZ</button>
   </div>
 </div>
+
 <div id="view-eng" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
@@ -315,12 +382,7 @@
         <div><label>Nombre del Proyecto</label><input type="text" id="engProjName" placeholder="Ej. Despliegue FTTH El Samán" /></div>
         <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
       </div>
-      <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">📄 Generar Memoria Descriptiva PDF</button>
-    </div>
-  </div>
-</div>
-
-<div id="view-logs" class="view-screen">
+      <div id="view-logs" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Bitácora e Inventario</h2>
