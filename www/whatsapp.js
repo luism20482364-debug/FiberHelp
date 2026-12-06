@@ -1009,3 +1009,157 @@ function saveEngineeringProjectToLog() {
   persistNewEntry(entry, false);
   supabaseFetch("cloud_logs", "POST", { id: entry.id, type: entry.type, date_str: entry.date, title: entry.title, details: entry.details });
 }
+// =========================================================================
+// DISEÑO CORPORATIVO PROFESIONAL PARA TODOS LOS REPORTES PDF
+// =========================================================================
+function drawPdfHeader(doc, subtitle, dateStr) {
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, 210, 30, 'F');
+  doc.setFillColor(6, 182, 212);
+  doc.rect(0, 30, 210, 2, 'F');
+
+  doc.setFillColor(6, 182, 212);
+  doc.roundedRect(14, 6, 18, 18, 3, 3, 'F');
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(14);
+  doc.setFont(undefined, "bold");
+  doc.text("FH", 18.5, 18);
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(14);
+  doc.text("FIBERHELP TELECOMUNICACIONES", 37, 14);
+  doc.setFontSize(9.5);
+  doc.setTextColor(56, 189, 248);
+  doc.text(subtitle.toUpperCase(), 37, 21);
+
+  doc.setTextColor(203, 213, 225);
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, "normal");
+  doc.text("Fecha: " + dateStr, 150, 14);
+  doc.text("Orden Digital Verificada", 150, 20);
+}
+
+function drawPdfFooter(doc) {
+  var pages = doc.internal.getNumberOfPages();
+  for (var i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(203, 213, 225);
+    doc.line(14, 284, 196, 284);
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text("Generado con FiberHelp • Suite de Operaciones FTTH y Planta Externa", 14, 289);
+    doc.text("Página " + i + " de " + pages, 175, 289);
+  }
+}
+
+generateSinglePdfAndShare = function(entry) {
+  if (!window.jspdf) { alert("Error cargando motor PDF."); return; }
+  var doc = new window.jspdf.jsPDF();
+  drawPdfHeader(doc, entry.type, entry.date);
+
+  var y = 40;
+  // Caja Título del Cliente / Ticket
+  doc.setFillColor(241, 245, 249);
+  doc.setDrawColor(203, 213, 225);
+  doc.roundedRect(14, y, 182, 12, 2, 2, 'FD');
+  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(11);
+  doc.setFont(undefined, "bold");
+  doc.text(entry.title, 18, y + 8);
+  y += 18;
+
+  // Separar detalles técnicos y materiales en filas ordenadas
+  var parts = (entry.details || "").split(" | ");
+  var techParts = [];
+  var matText = "";
+  parts.forEach(function(p) {
+    if (p.indexOf("Materiales:") === 0) matText = p;
+    else techParts.push(p);
+  });
+
+  doc.setFontSize(9.5);
+  techParts.forEach(function(item, idx) {
+    if (y > 265) { doc.addPage(); y = 20; }
+    var bg = (idx % 2 === 0) ? 248 : 255;
+    doc.setFillColor(bg, bg + 2, 252);
+    doc.rect(14, y - 4, 182, 7.5, 'F');
+    var colonIdx = item.indexOf(":");
+    if (colonIdx > 0) {
+      var label = item.slice(0, colonIdx + 1);
+      var val = item.slice(colonIdx + 1);
+      doc.setFont(undefined, "bold");
+      doc.setTextColor(30, 41, 59);
+      doc.text(label, 17, y + 1);
+      doc.setFont(undefined, "normal");
+      doc.setTextColor(51, 65, 85);
+      var valLines = doc.splitTextToSize(val.trim(), 135);
+      doc.text(valLines, 55, y + 1);
+      y += Math.max(7.5, valLines.length * 5.5);
+    } else {
+      doc.setFont(undefined, "normal");
+      doc.text(item, 17, y + 1);
+      y += 7.5;
+    }
+  });
+
+  // Recuadro destacado de Materiales Consumidos
+  if (matText) {
+    y += 4;
+    if (y > 255) { doc.addPage(); y = 20; }
+    var matLines = doc.splitTextToSize(matText, 174);
+    var boxH = 8 + (matLines.length * 5);
+    doc.setFillColor(236, 253, 245);
+    doc.setDrawColor(16, 185, 129);
+    doc.roundedRect(14, y, 182, boxH, 2, 2, 'FD');
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(6, 95, 70);
+    doc.text(matLines, 18, y + 6);
+    y += boxH + 8;
+  } else {
+    y += 6;
+  }
+
+  // Galería Fotográfica Enmarcada
+  if (entry.photos && entry.photos.length > 0) {
+    if (y > 205) { doc.addPage(); y = 20; }
+    doc.setFontSize(10.5);
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(2, 132, 199);
+    doc.text("EVIDENCIA FOTOGRÁFICA DE CAMPO (" + entry.photos.length + ")", 14, y);
+    y += 5;
+
+    var x = 14;
+    entry.photos.forEach(function(p) {
+      if (y > 210) { doc.addPage(); y = 20; x = 14; }
+      doc.setDrawColor(203, 213, 225);
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(x, y, 88, 66, 2, 2, 'FD');
+      try { doc.addImage(p.img, 'JPEG', x + 2, y + 2, 84, 56); } catch (e) {}
+      doc.setFontSize(7.5);
+      doc.setFont(undefined, "bold");
+      doc.setTextColor(51, 65, 85);
+      doc.text(p.title.slice(0, 42), x + 4, y + 63);
+
+      if (x === 14) { x = 108; } else { x = 14; y += 71; }
+    });
+    if (x === 108) y += 71;
+  }
+
+  // Recuadro Oficial de Firma del Cliente
+  if (entry.signature) {
+    if (y > 235) { doc.addPage(); y = 20; }
+    doc.setDrawColor(148, 163, 184);
+    doc.setFillColor(248, 250, 252);
+    doc.roundedRect(14, y, 90, 36, 2, 2, 'FD');
+    try { doc.addImage(entry.signature, 'PNG', 22, y + 2, 70, 24); } catch (e) {}
+    doc.line(20, y + 28, 98, y + 28);
+    doc.setFontSize(8);
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(71, 85, 105);
+    doc.text("Firma de Conformidad del Abonado / Cliente", 22, y + 33);
+  }
+
+  drawPdfFooter(doc);
+  var pdfBase64 = doc.output('datauristring').split(',').at(1);
+  shareBinaryFile("FiberHelp_" + entry.type.replace(/\s+/g, "_") + "_" + Date.now() + ".pdf", pdfBase64, "application/pdf");
+};
