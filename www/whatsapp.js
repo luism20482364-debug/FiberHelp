@@ -929,3 +929,83 @@ function closePhotoSourceModal() {
   var modal = document.getElementById('photoSourceModal');
   if (modal) modal.style.display = 'none';
 }
+// =========================================================================
+// BOTÓN DE GUARDADO RÁPIDO EN LA BARRA SUPERIOR DE LOS 4 MÓDULOS
+// =========================================================================
+(function injectTopSaveButtons() {
+  var modules = [
+    { viewId: "view-install", fn: "saveInstallationActa(false)" },
+    { viewId: "view-faults", fn: "saveFaultReport(false)" },
+    { viewId: "view-kmz", fn: "saveKmzProjectToLog()" },
+    { viewId: "view-eng", fn: "saveEngineeringProjectToLog()" }
+  ];
+
+  modules.forEach(function(m) {
+    var topbar = document.querySelector("#" + m.viewId + " .topbar");
+    if (!topbar) return;
+    // Reemplazar la etiqueta decorativa derecha por un botón activo de Guardado
+    var badge = topbar.querySelector(".badge-pill");
+    if (badge) badge.style.display = "none";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-emerald";
+    btn.style.cssText = "width:auto; padding:6px 12px; font-size:0.78rem; border-radius:8px;";
+    btn.innerHTML = "💾 Guardar";
+    btn.setAttribute("onclick", m.fn);
+    topbar.appendChild(btn);
+  });
+})();
+
+function saveKmzProjectToLog() {
+  if (kmzNodes.length === 0 && kmzRoutes.length === 0) {
+    alert("Agrega al menos un punto o tramo de fibra en el mapa antes de guardar.");
+    return;
+  }
+  var naps = kmzNodes.filter(function(n) { return n.type === 'NAP'; }).length;
+  var mufas = kmzNodes.filter(function(n) { return n.type === 'MUFA'; }).length;
+  var postes = kmzNodes.filter(function(n) { return n.type === 'POSTE'; }).length;
+  var routeM = kmzRoutes.reduce(function(a, r) { return a + r.meters; }, 0);
+  var resM = kmzNodes.reduce(function(a, n) { return a + (n.reserveM || 0); }, 0);
+  var susp = kmzNodes.filter(function(n) { return (n.hardware || "").indexOf("Suspensión") !== -1; }).length;
+  var ret = kmzNodes.filter(function(n) { return n.hardware === "Retención Simple"; }).length + (kmzNodes.filter(function(n) { return n.hardware === "Retención Doble"; }).length * 2);
+
+  var projTitle = prompt("Nombre del tramo o proyecto de construcción:", "Obra FTTH (" + naps + " NAPs)");
+  if (!projTitle) return;
+
+  var entry = {
+    id: Date.now(),
+    type: "CONSTRUCCIÓN KMZ",
+    date: new Date().toLocaleString(),
+    title: projTitle,
+    details: "Infraestructura: " + naps + " NAPs, " + mufas + " Mufas, " + postes + " Postes | Cable Tendido: " + routeM.toFixed(1) + " m + " + resM + " m cocas = " + (routeM + resM).toFixed(1) + " m total | Herrajes: " + susp + " Suspensión, " + ret + " Retención",
+    photos: []
+  };
+
+  // Guardar también copia del mapa para no perderlo
+  try {
+    localStorage.setItem("fiberhelp_saved_kmz", JSON.stringify({ nodes: kmzNodes, routes: kmzRoutes }));
+  } catch (e) {}
+
+  persistNewEntry(entry, false);
+  supabaseFetch("cloud_logs", "POST", { id: entry.id, type: entry.type, date_str: entry.date, title: entry.title, details: entry.details });
+}
+
+function saveEngineeringProjectToLog() {
+  var proj = document.getElementById('engProjName') ? (document.getElementById('engProjName').value.trim() || "Diseño Red FTTH") : "Diseño Red FTTH";
+  var budgetTxt = document.getElementById('engBudgetResult') ? document.getElementById('engBudgetResult').innerText.replace(/\n+/g, " ") : "";
+  var sagTxt = document.getElementById('engSagResult') ? document.getElementById('engSagResult').innerText.replace(/\n+/g, " ") : "";
+  var capTxt = document.getElementById('engCapacityResult') ? document.getElementById('engCapacityResult').innerText.replace(/\n+/g, " ") : "";
+
+  var entry = {
+    id: Date.now(),
+    type: "INGENIERÍA Y DISEÑO",
+    date: new Date().toLocaleString(),
+    title: proj,
+    details: "Presupuesto PON: " + budgetTxt + " | Mecánico ADSS: " + sagTxt + " | Capacidad OLT: " + capTxt,
+    photos: []
+  };
+
+  persistNewEntry(entry, false);
+  supabaseFetch("cloud_logs", "POST", { id: entry.id, type: entry.type, date_str: entry.date, title: entry.title, details: entry.details });
+}
