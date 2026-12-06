@@ -45,7 +45,46 @@
     .log-item { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; }
   </style>
 </head>
-<body>
+body { margin: 0; color: #f8fafc; padding-bottom: 40px; background: transparent !important; }
+
+<svg id="fiberBgSvg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; background:#030712;">
+  <defs>
+    <linearGradient id="fibCyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="fibEmerald" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#34d399" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="fibViolet" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.05"/>
+    </linearGradient>
+  </defs>
+  <!-- Pistas técnicas de circuito -->
+  <path d="M0 120 H110 L150 160 H400" stroke="#0f294a" stroke-width="1.5" fill="none"/>
+  <path d="M0 640 H220 L260 600 H400" stroke="#0f294a" stroke-width="1.5" fill="none"/>
+  <path d="M75 0 V280 L115 320 V800" stroke="#0f294a" stroke-width="1.5" fill="none"/>
+  <!-- Haces curvos de Fibra Óptica luminosos -->
+  <path d="M-30 160 C 120 160, 140 360, 290 360 S 390 220, 440 220" stroke="url(#fibCyan)" stroke-width="3" fill="none"/>
+  <path d="M-30 176 C 120 176, 140 376, 290 376 S 390 236, 440 236" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none"/>
+  <path d="M-30 560 C 130 560, 180 390, 320 390 S 400 520, 440 520" stroke="url(#fibEmerald)" stroke-width="2.8" fill="none"/>
+  <path d="M-30 574 C 130 574, 180 404, 320 404 S 400 534, 440 534" stroke="#10b981" stroke-opacity="0.20" stroke-width="1.2" fill="none"/>
+  <path d="M180 -20 C 180 200, 280 280, 280 520 S 160 680, 160 820" stroke="url(#fibViolet)" stroke-width="2.2" fill="none"/>
+  <!-- Nodos de empalme láser -->
+  <circle cx="150" cy="160" r="14" fill="#06b6d4" fill-opacity="0.15"/>
+  <circle cx="150" cy="160" r="3.5" fill="#38bdf8"/>
+  <circle cx="290" cy="360" r="18" fill="#06b6d4" fill-opacity="0.18"/>
+  <circle cx="290" cy="360" r="4" fill="#06b6d4"/>
+  <circle cx="320" cy="390" r="16" fill="#10b981" fill-opacity="0.18"/>
+  <circle cx="320" cy="390" r="3.8" fill="#10b981"/>
+  <circle cx="115" cy="320" r="12" fill="#8b5cf6" fill-opacity="0.18"/>
+  <circle cx="115" cy="320" r="3.2" fill="#a78bfa"/>
+</svg>
 
 <input type="file" id="globalCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoCaptured(event)" />
 <input type="file" id="globalGalleryInput" accept="image/*" style="display:none" onchange="onPhotoCaptured(event)" />
