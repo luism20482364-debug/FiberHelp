@@ -133,16 +133,6 @@ async function generatePdf(entry) {
   doc.setTextColor(220); doc.setFontSize(9); doc.text("Fecha: " + entry.date, 14, 22);
   doc.setTextColor(20); doc.setFontSize(11); doc.text(entry.title, 14, 38);
   doc.setFontSize(9.5); var y = 46;
-  entry.details.split(" | ").forEach(function(line) { var l = doc.splitTextToSize("• " + line, 180); doc.text(l, 14, y); y += l.length * 5.5 + 1; });
-  if (entry.photos && entry.photos.length > 0) {
-async function generatePdf(entry) {
-  if (!window.jspdf) { alert("Error motor PDF."); return; }
-  var doc = new window.jspdf.jsPDF();
-  doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 28, 'F');
-  doc.setTextColor(6, 182, 212); doc.setFontSize(15); doc.text("FIBERHELP - ACTA DE INSTALACIÓN FTTH", 14, 14);
-  doc.setTextColor(220); doc.setFontSize(9); doc.text("Fecha: " + entry.date, 14, 22);
-  doc.setTextColor(20); doc.setFontSize(11); doc.text(entry.title, 14, 38);
-  doc.setFontSize(9.5); var y = 46;
   entry.details.split(" | ").forEach(function(line) {
     var l = doc.splitTextToSize("• " + line, 180);
     doc.text(l, 14, y);
