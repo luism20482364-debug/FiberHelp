@@ -32,6 +32,7 @@ jobs:
       - name: 5. Verificar código y crear proyecto Android
         run: |
           node --check www/mod-install.js
+          node --check www/mod-faults.js
           cp node_modules/jspdf/dist/jspdf.umd.min.js www/jspdf.umd.min.js
           cp node_modules/html5-qrcode/html5-qrcode.min.js www/html5-qrcode.min.js
           npx cap add android
