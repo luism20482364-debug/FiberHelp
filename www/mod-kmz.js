@@ -328,3 +328,32 @@ openView = function(viewName) {
 
 renderKmzTiaPalette();
 refreshCertSelector();
+// =========================================================================
+// AUTO-INYECCIÓN DE ESTILOS Y TARJETA DEL MÓDULO 3 EN EL INICIO
+// =========================================================================
+(function mountModule3CardAndStyles() {
+  var st = document.createElement('style');
+  st.innerHTML =
+    ".tia-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }" +
+    ".tia-btn { border-radius: 8px; padding: 6px 2px; font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer; }" +
+    "#kmzMap { height: 330px; width: 100%; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px; z-index: 1; background: #0b1324; }";
+  document.head.appendChild(st);
+
+  var homeContainer = document.querySelector('#view-home .container');
+  var logsBtn = homeContainer ? homeContainer.querySelector('button') : null;
+  if (homeContainer && !document.getElementById('cardMod3')) {
+    var card = document.createElement('div');
+    card.id = 'cardMod3';
+    card.className = 'mission-card';
+    card.style.cssText = "border-color:#10b981; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(6,78,59,0.88));";
+    card.setAttribute('onclick', "openView('kmz')");
+    card.innerHTML =
+      '<div style="font-size:1.8rem;">🗺️</div>' +
+      '<div>' +
+        '<h3 style="margin:0 0 4px; color:#fff;">Módulo 3: Despliegue y KMZ</h3>' +
+        '<p style="margin:0; font-size:0.78rem; color:#94a3b8;">Mapa, colores TIA, herrajes, reservas cocas, certificación y archivo .KMZ.</p>' +
+      '</div>';
+    if (logsBtn) homeContainer.insertBefore(card, logsBtn);
+    else homeContainer.appendChild(card);
+  }
+})();
