@@ -570,3 +570,237 @@ centerMapGps = function(silent) {
     if (!silent) alert("Activa el GPS para centrar tu posición.");
   }, { enableHighAccuracy: true, timeout: 8000 });
 };
+// =========================================================================
+// MAPA OFFLINE INTERNO CON PROYECCIÓN EXACTA WEB MERCATOR (CERO DESFASE GPS)
+// =========================================================================
+var offlineMapDb = null;
+var tileMemCache = {};
+var offlineMapStyle = "streets";
+var radarZoom = 17; // Zoom Web Mercator exacto (15, 16, 17, 18)
+
+(function initOfflineMapDB() {
+  if (!window.indexedDB) return;
+  var req = indexedDB.open("FiberHelpOfflineMapsDB", 1);
+  req.onupgradeneeded = function(e) {
+    if (!e.target.result.objectStoreNames.contains("tiles")) {
+      e.target.result.createObjectStore("tiles", { keyPath: "key" });
+    }
+  };
+  req.onsuccess = function(e) {
+    offlineMapDb = e.target.result;
+    drawOspRadar();
+  };
+})();
+
+// Conversión exacta Coordenada GPS -> Píxel Global Web Mercator (256px * 2^z)
+function gpsToWorldPx(lat, lng, z) {
+  var scale = 256 * Math.pow(2, z);
+  var x = (lng + 180) / 360 * scale;
+  var sinLat = Math.sin(lat * Math.PI / 180);
+  var y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+  return { x: x, y: y };
+}
+
+// Conversión exacta Píxel Global Web Mercator -> Coordenada GPS
+function worldPxToGps(wx, wy, z) {
+  var scale = 256 * Math.pow(2, z);
+  var lng = wx / scale * 360 - 180;
+  var n = Math.PI - 2 * Math.PI * wy / scale;
+  var lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  return { lat: lat, lng: lng };
+}
+
+latLngToPixel = function(lat, lng, w, h) {
+  var cWorld = gpsToWorldPx(radarCenter.lat, radarCenter.lng, radarZoom);
+  var pWorld = gpsToWorldPx(lat, lng, radarZoom);
+  return {
+    x: (w / 2) + (pWorld.x - cWorld.x),
+    y: (h / 2) + (pWorld.y - cWorld.y)
+  };
+};
+
+pixelToLatLng = function(px, py, w, h) {
+  var cWorld = gpsToWorldPx(radarCenter.lat, radarCenter.lng, radarZoom);
+  var wx = cWorld.x + (px - (w / 2));
+  var wy = cWorld.y + (py - (h / 2));
+  return worldPxToGps(wx, wy, radarZoom);
+};
+
+zoomOspRadar = function(factor) {
+  radarZoom = factor < 1 ? Math.min(18, radarZoom + 1) : Math.max(15, radarZoom - 1);
+  drawOspRadar();
+};
+
+async function downloadZoneMapPackage() {
+  var center = radarUserPos || radarCenter;
+  var box = document.getElementById('kmzSummaryBox');
+  var levels = new Array(15, 16, 17, 18);
+  var queue = [];
+
+  levels.forEach(function(z) {
+    var wPx = gpsToWorldPx(center.lat, center.lng, z);
+    var cx = Math.floor(wPx.x / 256);
+    var cy = Math.floor(wPx.y / 256);
+    var radius = (z >= 17) ? 3 : 2;
+    for (var dx = -radius; dx <= radius; dx++) {
+      for (var dy = -radius; dy <= radius; dy++) {
+        queue.push({ z: z, x: cx + dx, y: cy + dy });
+      }
+    }
+  });
+
+  var okCount = 0;
+  for (var i = 0; i < queue.length; i++) {
+    var t = queue.at(i);
+    if (box) box.innerHTML = "📥 Descargando mapa calibrado: <strong>" + (i + 1) + " / " + queue.length + "</strong> cuadros...";
+    var url = (offlineMapStyle === "sat")
+      ? "https://arcgisonline.com" + t.z + "/" + t.y + "/" + t.x
+      : "https://cartocdn.com" + t.z + "/" + t.y + "/" + t.x + ".png";
+
+    try {
+      var res = await fetch(url);
+      if (res.ok) {
+        var blob = await res.blob();
+        var key = offlineMapStyle + "_" + t.z + "_" + t.x + "_" + t.y;
+        if (offlineMapDb) {
+          offlineMapDb.transaction("tiles", "readwrite").objectStore("tiles").put({ key: key, blob: blob });
+        }
+        var img = new Image();
+        img.src = URL.createObjectURL(blob);
+        tileMemCache[key] = img;
+        okCount++;
+      }
+    } catch (e) {}
+  }
+
+  if (box) {
+    box.innerHTML = okCount > 0
+      ? "✅ <strong>Paquete de Mapa Calibrado Guardado (" + okCount + " cuadros).</strong> Precisión GPS exacta sin internet."
+      : "⚠️ Sin conexión para descargar cuadros. Verifica tu internet.";
+  }
+  drawOspRadar();
+}
+
+function getTileImageFromLocal(z, x, y) {
+  var key = offlineMapStyle + "_" + z + "_" + x + "_" + y;
+  if (tileMemCache[key]) return tileMemCache[key];
+  if (offlineMapDb) {
+    tileMemCache[key] = "loading";
+    var req = offlineMapDb.transaction("tiles", "readonly").objectStore("tiles").get(key);
+    req.onsuccess = function() {
+      if (req.result && req.result.blob) {
+        var img = new Image();
+        img.onload = function() { drawOspRadar(); };
+        img.src = URL.createObjectURL(req.result.blob);
+        tileMemCache[key] = img;
+      } else {
+        delete tileMemCache[key];
+      }
+    };
+  }
+  return null;
+}
+
+toggleMapLayer = function() {
+  offlineMapStyle = (offlineMapStyle === "streets") ? "sat" : "streets";
+  alert("Capa activa: " + (offlineMapStyle === "sat" ? "Satélite" : "Calles") + ". Presiona '📥 Descargar Paquete de Mapa' si aún no la has descargado.");
+  drawOspRadar();
+};
+
+(function addOfflineDownloadBtn() {
+  var sumBox = document.getElementById('kmzSummaryBox');
+  if (sumBox && !document.getElementById('btnDownloadZoneMap')) {
+    var btn = document.createElement('button');
+    btn.id = 'btnDownloadZoneMap';
+    btn.type = 'button';
+    btn.className = 'btn btn-cyan';
+    btn.style.cssText = "margin-bottom:8px; padding:10px; font-size:0.84rem;";
+    btn.innerHTML = "📥 Descargar Paquete de Mapa Local (Uso Offline)";
+    btn.setAttribute('onclick', 'downloadZoneMapPackage()');
+    sumBox.parentNode.insertBefore(btn, sumBox);
+  }
+})();
+
+drawOspRadar = function() {
+  var canvas = document.getElementById('ospRadarCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+
+  ctx.fillStyle = "#07101f";
+  ctx.fillRect(0, 0, w, h);
+
+  var cWorld = gpsToWorldPx(radarCenter.lat, radarCenter.lng, radarZoom);
+  var topLeftWorldX = cWorld.x - (w / 2);
+  var topLeftWorldY = cWorld.y - (h / 2);
+
+  var minTileX = Math.floor(topLeftWorldX / 256);
+  var maxTileX = Math.floor((topLeftWorldX + w) / 256);
+  var minTileY = Math.floor(topLeftWorldY / 256);
+  var maxTileY = Math.floor((topLeftWorldY + h) / 256);
+
+  // Dibujar cuadros descargados en su coordenada exacta de 256x256 píxeles Web Mercator
+  for (var tx = minTileX; tx <= maxTileX; tx++) {
+    for (var ty = minTileY; ty <= maxTileY; ty++) {
+      var drawX = Math.round((tx * 256) - topLeftWorldX);
+      var drawY = Math.round((ty * 256) - topLeftWorldY);
+      var img = getTileImageFromLocal(radarZoom, tx, ty);
+      if (img && img !== "loading" && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, drawX, drawY, 256, 256);
+      } else {
+        ctx.strokeStyle = "#13233d";
+        ctx.strokeRect(drawX, drawY, 256, 256);
+      }
+    }
+  }
+
+  // Rutas guardadas
+  kmzRoutes.forEach(function(r) {
+    var tia = TIA_COLORS.at(r.colorIdx);
+    ctx.strokeStyle = tia.hex; ctx.lineWidth = 4;
+    ctx.beginPath();
+    r.points.forEach(function(pt, i) {
+      var p = latLngToPixel(pt.at(0), pt.at(1), w, h);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+  });
+
+  // Ruta en trazado activo
+  if (kmzTracing && kmzRoutePts.length > 0) {
+    ctx.strokeStyle = TIA_COLORS.at(kmzActiveTia).hex; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    kmzRoutePts.forEach(function(pt, i) {
+      var p = latLngToPixel(pt.at(0), pt.at(1), w, h);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Nodos (NAPs, Mufas, Postes)
+  kmzNodes.forEach(function(n) {
+    var p = latLngToPixel(n.lat, n.lng, w, h);
+    var tia = TIA_COLORS.at(n.colorIdx);
+    ctx.fillStyle = tia.hex;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = tia.text; ctx.font = "bold 10px Arial"; ctx.textAlign = "center";
+    ctx.fillText(n.reserveM > 0 ? "R" : n.type.charAt(0), p.x, p.y + 3.5);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 9px Arial";
+    ctx.fillText(n.name, p.x, p.y + 21);
+    ctx.textAlign = "left";
+  });
+
+  // Marcador GPS del Técnico en vivo
+  if (radarUserPos) {
+    var up = latLngToPixel(radarUserPos.lat, radarUserPos.lng, w, h);
+    ctx.fillStyle = "rgba(6, 182, 212, 0.28)";
+    ctx.beginPath(); ctx.arc(up.x, up.y, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#06b6d4";
+    ctx.beginPath(); ctx.arc(up.x, up.y, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  var hud = document.getElementById('radarCoordsHud');
+  if (hud) hud.innerText = "Z" + radarZoom + " | Lat: " + radarCenter.lat.toFixed(6) + ", Lon: " + radarCenter.lng.toFixed(6);
+};
