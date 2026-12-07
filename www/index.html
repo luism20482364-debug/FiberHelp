@@ -91,25 +91,28 @@
     <div style="font-size:0.82rem; color:#94a3b8;">Suite Integral de Fibra Óptica • Fase 1</div>
     <div class="gps-chip">● Sistema Modular Listo</div>
   </div>
-  <div class="container">
+   <div class="container">
     <div class="mission-card" onclick="openView('install')">
-          <div class="mission-card" style="border-color:#f97316; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(67,20,7,0.88));" onclick="openView('faults')">
+      <div style="font-size:1.8rem;">🔌</div>
+      <div>
+        <h3 style="margin:0 0 4px; color:#fff;">Módulo 1: Instalación FTTH</h3>
+        <p style="margin:0; font-size:0.78rem; color:#94a3b8;">NAP, potencia OPM, perfil WAN, escáner ONT, fotos, firma y Acta PDF.</p>
+      </div>
+    </div>
+
+    <div class="mission-card" style="border-color:#f97316; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(67,20,7,0.88));" onclick="openView('faults')">
       <div style="font-size:1.8rem;">🛠️</div>
       <div>
         <h3 style="margin:0 0 4px; color:#fff;">Módulo 2: Resolución de Fallas</h3>
         <p style="margin:0; font-size:0.78rem; color:#94a3b8;">Auto-llenado WhatsApp, OPM, cortes OTDR, TIA-598-C, materiales y firma.</p>
       </div>
     </div>
-      <div style="font-size:1.8rem;">🔌</div>
-      <div>
-        <h3 style="margin:0 0 4px; color:#fff;">Módulo 1: Instalación FTTH</h3>
-        <p style="margin:0; font-size:0.78rem; color:#94a3b8;">NAP, potencia OPM, perfil WAN, escáner ONT, fotos (Cámara/Galería), firma y Acta PDF.</p>
-      </div>
-    </div>
+
     <button type="button" class="btn btn-dark" style="padding:13px;" onclick="openView('logs')">
       📂 Bitácora e Inventario de Jornada (<span id="globalLogCount">0</span>)
     </button>
   </div>
+
 </div>
 <div id="view-install" class="view-screen">
   <div class="topbar">
