@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FiberHelp - Suite Integral de Fibra Óptica</title>
+  .tia-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+.tia-btn { border-radius: 8px; padding: 6px 2px; font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer; }
+#kmzMap { height: 330px; width: 100%; border-radius: 10px; border: 1px solid #334155; margin-bottom: 10px; z-index: 1; background: #0b1324; }
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; color: #f8fafc; padding-bottom: 40px; background: transparent !important; }
@@ -215,6 +218,14 @@
     <h2>Resolución de Fallas</h2>
     <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveFaultReport(false)">💾 Guardar</button>
   </div>
+  <div class="mission-card" style="border-color:#10b981; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(6,78,59,0.88));" onclick="openView('kmz')">
+  <div style="font-size:1.8rem;">🗺️</div>
+  <div>
+    <h3 style="margin:0 0 4px; color:#fff;">Módulo 3: Despliegue y KMZ</h3>
+    <p style="margin:0; font-size:0.78rem; color:#94a3b8;">Mapa, colores TIA, herrajes, reservas cocas, certificación y archivo .KMZ.</p>
+  </div>
+</div>
+
   <div class="container">
     <div class="card" style="border-top:3px solid #f97316;">
       <h3 style="color:#f97316;">0. Ticket y Falla Reportada</h3>
@@ -293,6 +304,58 @@
     </div>
   </div>
 </div>
+<div id="view-kmz" class="view-screen">
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
+    <h2>Construcción y KMZ</h2>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveKmzProjectToLog()">💾 Guardar</button>
+  </div>
+  <div class="container">
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">1. Color TIA, Herrajes y Tipo de Cable</h3>
+      <div class="tia-palette" id="kmzTiaPalette"></div>
+      <div class="grid-2">
+        <div><label>Tipo Cable</label><select id="kmzCableType" onchange="toggleCustomCable()"><option value="ADSS Span 100m">ADSS Span 100m</option><option value="ADSS Span 200m">ADSS Span 200m</option><option value="Figura 8">Figura 8</option><option value="Subterráneo">Subterráneo</option><option value="Personalizado">Escribir manual...</option></select></div>
+        <div><label>Hilos</label><select id="kmzFiberCap"><option>12H</option><option selected>24H</option><option>48H</option><option>96H</option></select></div>
+      </div>
+      <div id="kmzCustomCableBox" style="display:none;"><input type="text" id="kmzCustomCableText" placeholder="Tipo de fibra..." /></div>
+      <div class="grid-3">
+        <div><label>Tipo Poste</label><select id="kmzPoleType"><option value="Concreto 12m">Concreto 12m</option><option value="Tubular Acero">Tubular Acero</option><option value="Media Tensión">Media Tensión</option><option value="Baja Tensión">Baja Tensión</option><option value="Tanquilla Subt.">Tanquilla Subt.</option></select></div>
+        <div><label>Herraje / Anclaje</label><select id="kmzHardware"><option value="Suspensión (Paso)">Suspensión (Paso)</option><option value="Retención Simple">Retención Simple</option><option value="Retención Doble">Retención Doble</option><option value="Sin Herraje">Sin Herraje</option></select></div>
+        <div><label>Reserva Coca (m)</label><input type="number" id="kmzReserveM" value="0" min="0" step="5" /></div>
+      </div>
+      <div id="kmzMap"></div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-dark" style="padding:8px 4px; font-size:0.78rem;" onclick="centerMapGps(false)">🎯 Mi GPS</button>
+        <button type="button" class="btn btn-dark" style="padding:8px 4px; font-size:0.78rem;" onclick="toggleMapLayer()">🛰️ Capas</button>
+        <button type="button" class="btn btn-cyan" style="padding:8px 4px; font-size:0.78rem;" onclick="openCurrentCenterInGoogleMaps()">🌍 Google Maps</button>
+      </div>
+      <div class="grid-3">
+        <button type="button" class="btn btn-cyan" onclick="setKmzTool('NAP')">+ NAP</button>
+        <button type="button" class="btn btn-violet" onclick="setKmzTool('MUFA')">+ Mufa</button>
+        <button type="button" class="btn btn-amber" onclick="setKmzTool('POSTE')">+ Poste</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" class="btn btn-emerald" id="btnTraceRoute" onclick="toggleRouteDrawing()">〰️ Iniciar Trazado Ruta</button>
+        <button type="button" class="btn btn-dark" onclick="clearKmzElements()">🗑️ Limpiar</button>
+      </div>
+      <div class="result-box" id="kmzSummaryBox">Selecciona una herramienta y toca el mapa.</div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">2. Certificación Puertos NAP / Mufa</h3>
+      <div class="grid-2">
+        <div><label>Caja/Mufa</label><select id="certElementSelect" onchange="loadCertPorts()"></select></div>
+        <div><label>Salidas</label><select id="certPortCount" onchange="renderCertPortInputs()"><option value="4">4 Salidas</option><option value="8" selected>8 Salidas</option><option value="16">16 Salidas</option></select></div>
+      </div>
+      <label>Potencia Entrada (dBm)</label><input type="number" id="certInputPower" step="0.01" value="-10.20" />
+      <div class="grid-2" id="certPortsGrid"></div>
+      <button type="button" class="btn btn-cyan" onclick="savePortCertification()">💾 Guardar Certificación</button>
+    </div>
+
+    <button type="button" class="btn btn-whatsapp" style="padding:13px;" onclick="exportAndShareKmz()">📦 Exportar Archivo .KMZ</button>
+  </div>
+</div>
 
 <div id="view-logs" class="view-screen">
   <div class="topbar">
@@ -340,6 +403,9 @@
   </div>
 </div>
 
+<link rel="stylesheet" href="leaflet.css" />
+<script src="leaflet.js"></script>
+<script src="jszip.min.js"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="html5-qrcode.min.js"></script>
 <script src="mod-install.js"></script>
