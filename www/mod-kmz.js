@@ -357,3 +357,216 @@ refreshCertSelector();
     else homeContainer.appendChild(card);
   }
 })();
+// =========================================================================
+// MOTOR CARTOGRÁFICO GEORREFERENCIADO HD + ENLACE NATIVO GOOGLE MAPS (geo:)
+// =========================================================================
+var radarCenter = { lat: 10.2345, lng: -66.6590 };
+var radarZoomMetersPerPx = 0.6; // Escala inicial: ~100m en pantalla
+var radarUserPos = null;
+
+openCurrentCenterInGoogleMaps = function() {
+  var lat = radarUserPos ? radarUserPos.lat : radarCenter.lat;
+  var lng = radarUserPos ? radarUserPos.lng : radarCenter.lng;
+  // Esquema nativo geo: de Android que abre directo la app Google Maps del teléfono
+  window.location.href = "geo:" + lat + "," + lng + "?q=" + lat + "," + lng + "(FiberHelp+OSP)";
+};
+
+initKmzMap = function() {
+  var container = document.getElementById('kmzMap');
+  if (!container) return;
+
+  container.innerHTML =
+    '<div style="position:relative; width:100%; height:330px; background:#07101f; border-radius:10px; overflow:hidden;">' +
+      '<canvas id="ospRadarCanvas" width="360" height="330" style="width:100%; height:330px; display:block; touch-action:manipulation;"></canvas>' +
+      '<div style="position:absolute; top:8px; right:8px; display:flex; flex-direction:column; gap:6px;">' +
+        '<button type="button" onclick="zoomOspRadar(0.65)" style="width:34px; height:34px; border-radius:8px; border:1px solid #06b6d4; background:#0f172a; color:#fff; font-weight:bold; font-size:1.1rem;">+</button>' +
+        '<button type="button" onclick="zoomOspRadar(1.45)" style="width:34px; height:34px; border-radius:8px; border:1px solid #06b6d4; background:#0f172a; color:#fff; font-weight:bold; font-size:1.1rem;">−</button>' +
+      '</div>' +
+      '<div id="radarCoordsHud" style="position:absolute; bottom:6px; left:8px; background:rgba(2,6,23,0.82); color:#38bdf8; padding:3px 8px; border-radius:6px; font-size:0.7rem; font-family:monospace;">Lat: 10.234500, Lon: -66.659000</div>' +
+    '</div>';
+
+  var canvas = document.getElementById('ospRadarCanvas');
+  canvas.addEventListener('click', function(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var px = (ev.clientX - rect.left) * (canvas.width / rect.width);
+    var py = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    var latLng = pixelToLatLng(px, py, canvas.width, canvas.height);
+    handleRadarTap(latLng.lat, latLng.lng);
+  });
+
+  drawOspRadar();
+  centerMapGps(true);
+};
+
+function zoomOspRadar(factor) {
+  radarZoomMetersPerPx = Math.max(0.15, Math.min(8.0, radarZoomMetersPerPx * factor));
+  drawOspRadar();
+}
+
+function latLngToPixel(lat, lng, w, h) {
+  var mPerDegLat = 111320;
+  var mPerDegLng = 111320 * Math.cos(radarCenter.lat * Math.PI / 180);
+  var dxMeters = (lng - radarCenter.lng) * mPerDegLng;
+  var dyMeters = (radarCenter.lat - lat) * mPerDegLat;
+  return {
+    x: (w / 2) + (dxMeters / radarZoomMetersPerPx),
+    y: (h / 2) + (dyMeters / radarZoomMetersPerPx)
+  };
+}
+
+function pixelToLatLng(px, py, w, h) {
+  var mPerDegLat = 111320;
+  var mPerDegLng = 111320 * Math.cos(radarCenter.lat * Math.PI / 180);
+  var dxMeters = (px - (w / 2)) * radarZoomMetersPerPx;
+  var dyMeters = (py - (h / 2)) * radarZoomMetersPerPx;
+  return {
+    lat: radarCenter.lat - (dyMeters / mPerDegLat),
+    lng: radarCenter.lng + (dxMeters / mPerDegLng)
+  };
+}
+
+function calcGeoMeters(p1, p2) {
+  var R = 6371000;
+  var dLat = (p2.at(0) - p1.at(0)) * Math.PI / 180;
+  var dLon = (p2.at(1) - p1.at(1)) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(p1.at(0) * Math.PI / 180) * Math.cos(p2.at(0) * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function drawOspRadar() {
+  var canvas = document.getElementById('ospRadarCanvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+
+  // Fondo cartográfico nocturno de alta visibilidad
+  ctx.fillStyle = "#07101f";
+  ctx.fillRect(0, 0, w, h);
+
+  // Cuadrícula métrica cada 25 metros reales
+  var stepPx = 25 / radarZoomMetersPerPx;
+  ctx.strokeStyle = "#13233d";
+  ctx.lineWidth = 1;
+  for (var gx = (w / 2) % stepPx; gx < w; gx += stepPx) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+  }
+  for (var gy = (h / 2) % stepPx; gy < h; gy += stepPx) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+  }
+
+  // Brújula Norte
+  ctx.fillStyle = "#38bdf8"; ctx.font = "bold 11px Arial";
+  ctx.fillText("N ↑", 12, 18);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "10px monospace";
+  ctx.fillText("Cuadrícula: 25m", 42, 18);
+
+  // Rutas guardadas
+  kmzRoutes.forEach(function(r) {
+    var tia = TIA_COLORS.at(r.colorIdx);
+    ctx.strokeStyle = tia.hex; ctx.lineWidth = 4;
+    ctx.beginPath();
+    r.points.forEach(function(pt, i) {
+      var p = latLngToPixel(pt.at(0), pt.at(1), w, h);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+  });
+
+  // Ruta en trazado activo
+  if (kmzTracing && kmzRoutePts.length > 0) {
+    ctx.strokeStyle = TIA_COLORS.at(kmzActiveTia).hex; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    kmzRoutePts.forEach(function(pt, i) {
+      var p = latLngToPixel(pt.at(0), pt.at(1), w, h);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Nodos (NAPs, Mufas, Postes)
+  kmzNodes.forEach(function(n) {
+    var p = latLngToPixel(n.lat, n.lng, w, h);
+    var tia = TIA_COLORS.at(n.colorIdx);
+    ctx.fillStyle = tia.hex;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = tia.text; ctx.font = "bold 10px Arial"; ctx.textAlign = "center";
+    ctx.fillText(n.reserveM > 0 ? "R" : n.type.charAt(0), p.x, p.y + 3.5);
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 9px Arial";
+    ctx.fillText(n.name, p.x, p.y + 21);
+    ctx.textAlign = "left";
+  });
+
+  // Marcador GPS del Técnico en vivo
+  if (radarUserPos) {
+    var up = latLngToPixel(radarUserPos.lat, radarUserPos.lng, w, h);
+    ctx.fillStyle = "rgba(6, 182, 212, 0.25)";
+    ctx.beginPath(); ctx.arc(up.x, up.y, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#06b6d4";
+    ctx.beginPath(); ctx.arc(up.x, up.y, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  var hud = document.getElementById('radarCoordsHud');
+  if (hud) hud.innerText = "Lat: " + radarCenter.lat.toFixed(6) + ", Lon: " + radarCenter.lng.toFixed(6);
+}
+
+function handleRadarTap(lat, lng) {
+  var tia = TIA_COLORS.at(kmzActiveTia);
+  if (kmzTracing) {
+    kmzRoutePts.push(new Array(lat, lng));
+    drawOspRadar();
+    return;
+  }
+  var countSame = kmzNodes.filter(function(n) { return n.type === kmzActiveTool; }).length + 1;
+  var defaultName = kmzActiveTool + "-" + (countSame < 10 ? "0" + countSame : countSame);
+  var name = prompt("Nombre para " + kmzActiveTool + " (" + tia.name + "):", defaultName);
+  if (!name) return;
+
+  kmzNodes.push({
+    id: Date.now(), type: kmzActiveTool, name: name, lat: lat, lng: lng, colorIdx: kmzActiveTia,
+    cableType: getSelectedCableName(), fiberCap: document.getElementById('kmzFiberCap').value,
+    poleType: document.getElementById('kmzPoleType').value, hardware: document.getElementById('kmzHardware').value,
+    reserveM: parseFloat(document.getElementById('kmzReserveM').value) || 0, cert: null
+  });
+  document.getElementById('kmzReserveM').value = "0";
+  drawOspRadar(); updateKmzSummary(); refreshCertSelector();
+}
+
+toggleRouteDrawing = function() {
+  var btn = document.getElementById('btnTraceRoute');
+  if (!kmzTracing) {
+    kmzTracing = true; kmzRoutePts = [];
+    btn.innerText = "✅ Finalizar Ruta"; btn.style.background = "#f43f5e"; btn.style.color = "#fff";
+  } else {
+    kmzTracing = false;
+    btn.innerText = "〰️ Iniciar Trazado Ruta"; btn.style.background = "#10b981"; btn.style.color = "#020617";
+    if (kmzRoutePts.length >= 2) {
+      var totalM = 0;
+      for (var i = 1; i < kmzRoutePts.length; i++) totalM += calcGeoMeters(kmzRoutePts.at(i - 1), kmzRoutePts.at(i));
+      kmzRoutes.push({
+        id: Date.now(), name: "Tramo_" + (kmzRoutes.length + 1) + "_" + TIA_COLORS.at(kmzActiveTia).name,
+        points: kmzRoutePts.slice(), colorIdx: kmzActiveTia, cableType: getSelectedCableName(),
+        fiberCap: document.getElementById('kmzFiberCap').value, meters: totalM
+      });
+    }
+    kmzRoutePts = [];
+    drawOspRadar(); updateKmzSummary();
+  }
+};
+
+redrawKmzMap = drawOspRadar;
+
+centerMapGps = function(silent) {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    radarUserPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    radarCenter = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    drawOspRadar();
+  }, function() {
+    if (!silent) alert("Activa el GPS para centrar tu posición.");
+  }, { enableHighAccuracy: true, timeout: 8000 });
+};
