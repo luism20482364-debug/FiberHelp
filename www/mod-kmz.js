@@ -804,3 +804,62 @@ drawOspRadar = function() {
   var hud = document.getElementById('radarCoordsHud');
   if (hud) hud.innerText = "Z" + radarZoom + " | Lat: " + radarCenter.lat.toFixed(6) + ", Lon: " + radarCenter.lng.toFixed(6);
 };
+// =========================================================================
+// DESCARGADOR DE MAPAS CON ROTACIÓN DE SERVIDORES Y ANTI-BLOQUEO
+// =========================================================================
+downloadZoneMapPackage = async function() {
+  var center = radarUserPos || radarCenter;
+  var box = document.getElementById('kmzSummaryBox');
+  var levels = new Array(15, 16, 17, 18);
+  var queue = [];
+
+  levels.forEach(function(z) {
+    var wPx = gpsToWorldPx(center.lat, center.lng, z);
+    var cx = Math.floor(wPx.x / 256);
+    var cy = Math.floor(wPx.y / 256);
+    var radius = (z >= 17) ? 2 : 1; // 68 cuadros clave (~1.5 km alrededor)
+    for (var dx = -radius; dx <= radius; dx++) {
+      for (var dy = -radius; dy <= radius; dy++) {
+        queue.push({ z: z, x: cx + dx, y: cy + dy });
+      }
+    }
+  });
+
+  var subs = new Array("a", "b", "c", "d");
+  var okCount = 0;
+
+  for (var i = 0; i < queue.length; i++) {
+    var t = queue.at(i);
+    var sub = subs.at(i % 4);
+    if (box) box.innerHTML = "📥 Descargando mapa local: <strong>" + (i + 1) + " / " + queue.length + "</strong> cuadros (" + okCount + " listos)...";
+
+    var url = (offlineMapStyle === "sat")
+      ? "https://arcgisonline.com" + t.z + "/" + t.y + "/" + t.x
+      : "https://" + sub + "about:sanitized" + t.z + "/" + t.y + "/" + t.x + ".png";
+
+    try {
+      var res = await fetch(url, { referrerPolicy: "no-referrer" });
+      if (res.ok) {
+        var blob = await res.blob();
+        var key = offlineMapStyle + "_" + t.z + "_" + t.x + "_" + t.y;
+        if (offlineMapDb) {
+          offlineMapDb.transaction("tiles", "readwrite").objectStore("tiles").put({ key: key, blob: blob });
+        }
+        var img = new Image();
+        img.src = URL.createObjectURL(blob);
+        tileMemCache[key] = img;
+        okCount++;
+      }
+    } catch (e) {}
+
+    // Pequeña pausa de 45ms para evitar bloqueo por exceso de velocidad del servidor
+    await new Promise(function(r) { setTimeout(r, 45); });
+  }
+
+  if (box) {
+    box.innerHTML = okCount > 0
+      ? "✅ <strong>Mapa Local Guardado (" + okCount + " / " + queue.length + " cuadros).</strong> Listo para trabajar offline."
+      : "⚠️ El servidor de mapas bloqueó la descarga. Prueba cambiar de capa (🛰️ Capas) o verifica tu red.";
+  }
+  drawOspRadar();
+};
