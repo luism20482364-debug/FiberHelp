@@ -863,3 +863,85 @@ downloadZoneMapPackage = async function() {
   }
   drawOspRadar();
 };
+// =========================================================================
+// DESCARGA NATIVA DE MAPAS EN ANDROID (SALTA BLOQUEO CORS DE WEBVIEW)
+// =========================================================================
+downloadZoneMapPackage = async function() {
+  var center = radarUserPos || radarCenter;
+  var box = document.getElementById('kmzSummaryBox');
+  var levels = new Array(15, 16, 17, 18);
+  var queue = [];
+
+  levels.forEach(function(z) {
+    var wPx = gpsToWorldPx(center.lat, center.lng, z);
+    var cx = Math.floor(wPx.x / 256);
+    var cy = Math.floor(wPx.y / 256);
+    var radius = (z >= 17) ? 2 : 1;
+    for (var dx = -radius; dx <= radius; dx++) {
+      for (var dy = -radius; dy <= radius; dy++) {
+        queue.push({ z: z, x: cx + dx, y: cy + dy });
+      }
+    }
+  });
+
+  var fs = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) ? window.Capacitor.Plugins.Filesystem : null;
+  var subs = new Array("a", "b", "c", "d");
+  var okCount = 0;
+
+  for (var i = 0; i < queue.length; i++) {
+    var t = queue.at(i);
+    var sub = subs.at(i % 4);
+    if (box) box.innerHTML = "📥 Descargando mapa nativo: <strong>" + (i + 1) + " / " + queue.length + "</strong> (" + okCount + " listos)...";
+
+    var url = (offlineMapStyle === "sat")
+      ? "https://arcgisonline.com" + t.z + "/" + t.y + "/" + t.x
+      : "https://" + sub + "about:sanitized" + t.z + "/" + t.y + "/" + t.x + ".png";
+
+    var fileName = "map_" + offlineMapStyle + "_" + t.z + "_" + t.x + "_" + t.y + ".png";
+    var key = offlineMapStyle + "_" + t.z + "_" + t.x + "_" + t.y;
+
+    try {
+      if (fs && fs.downloadFile) {
+        // Descarga nativa en Android (sin bloqueo CORS)
+        var dl = await fs.downloadFile({ url: url, path: fileName, directory: 'DATA' });
+        if (dl && dl.path) {
+          var webSrc = window.Capacitor.convertFileSrc(dl.path);
+          var img = new Image();
+          img.src = webSrc;
+          tileMemCache[key] = img;
+          localStorage.setItem("tile_path_" + key, dl.path);
+          okCount++;
+        }
+      } else {
+        // Respaldo en navegador
+        var imgDirect = new Image();
+        imgDirect.src = url;
+        tileMemCache[key] = imgDirect;
+        okCount++;
+      }
+    } catch (e) {}
+  }
+
+  if (box) {
+    box.innerHTML = okCount > 0
+      ? "✅ <strong>Mapa Offline Guardado en Memoria (" + okCount + " / " + queue.length + " cuadros).</strong> Ya puedes ver calles y trabajar sin internet."
+      : "⚠️ No se pudo descargar. Prueba tocar '🛰️ Capas' para cambiar entre Calles y Satélite.";
+  }
+  drawOspRadar();
+};
+
+// Cargar automáticamente desde memoria interna los cuadros guardados anteriormente
+getTileImageFromLocal = function(z, x, y) {
+  var key = offlineMapStyle + "_" + z + "_" + x + "_" + y;
+  if (tileMemCache[key]) return tileMemCache[key];
+
+  var savedPath = localStorage.getItem("tile_path_" + key);
+  if (savedPath && window.Capacitor && window.Capacitor.convertFileSrc) {
+    var img = new Image();
+    img.onload = function() { drawOspRadar(); };
+    img.src = window.Capacitor.convertFileSrc(savedPath);
+    tileMemCache[key] = img;
+    return img;
+  }
+  return null;
+};
