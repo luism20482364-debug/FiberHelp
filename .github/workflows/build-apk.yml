@@ -26,14 +26,18 @@ jobs:
 
       - name: 4. Instalar Capacitor y librerías locales
         run: |
-          echo '{"name":"fiberhelp","version":"1.0.0","private":true}' > package.json
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor/app@6 jspdf html5-qrcode --legacy-peer-deps
+             echo '{"name":"fiberhelp","version":"1.0.0","private":true}' > package.json
+             npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor/app@6 leaflet jspdf jszip html5-qrcode --legacy-peer-deps
 
       - name: 5. Verificar código y crear proyecto Android
         run: |
           node --check www/mod-install.js
           node --check www/mod-faults.js
+          node --check www/mod-kmz.js
+          cp node_modules/leaflet/dist/leaflet.js www/leaflet.js
+          cp node_modules/leaflet/dist/leaflet.css www/leaflet.css
           cp node_modules/jspdf/dist/jspdf.umd.min.js www/jspdf.umd.min.js
+          cp node_modules/jszip/dist/jszip.min.js www/jszip.min.js
           cp node_modules/html5-qrcode/html5-qrcode.min.js www/html5-qrcode.min.js
           npx cap add android
           python3 - << 'EOF'
