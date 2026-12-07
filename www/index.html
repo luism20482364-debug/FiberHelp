@@ -93,6 +93,13 @@
   </div>
   <div class="container">
     <div class="mission-card" onclick="openView('install')">
+          <div class="mission-card" style="border-color:#f97316; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(67,20,7,0.88));" onclick="openView('faults')">
+      <div style="font-size:1.8rem;">🛠️</div>
+      <div>
+        <h3 style="margin:0 0 4px; color:#fff;">Módulo 2: Resolución de Fallas</h3>
+        <p style="margin:0; font-size:0.78rem; color:#94a3b8;">Auto-llenado WhatsApp, OPM, cortes OTDR, TIA-598-C, materiales y firma.</p>
+      </div>
+    </div>
       <div style="font-size:1.8rem;">🔌</div>
       <div>
         <h3 style="margin:0 0 4px; color:#fff;">Módulo 1: Instalación FTTH</h3>
@@ -198,6 +205,90 @@
     </div>
   </div>
 </div>
+<div id="view-faults" class="view-screen">
+  <div class="topbar">
+    <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
+    <h2>Resolución de Fallas</h2>
+    <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveFaultReport(false)">💾 Guardar</button>
+  </div>
+  <div class="container">
+    <div class="card" style="border-top:3px solid #f97316;">
+      <h3 style="color:#f97316;">0. Ticket y Falla Reportada</h3>
+      <button type="button" class="btn btn-whatsapp" style="margin-bottom:10px;" onclick="autoFillFaultFromWhatsApp()">📋 Pegar Reporte de WhatsApp y Auto-llenar</button>
+      <div class="grid-2">
+        <div><label>N° Ticket</label><input type="text" id="fltTicket" placeholder="TCK-8492" /></div>
+        <div><label>Teléfono</label><input type="tel" id="fltPhone" placeholder="0412-5559876" /></div>
+      </div>
+      <label>Titular del Servicio</label><input type="text" id="fltClient" placeholder="Nombre y Apellido" />
+      <label>Dirección</label><input type="text" id="fltAddress" placeholder="Dirección exacta" />
+      <label>Punto de Referencia</label><input type="text" id="fltRef" placeholder="Punto de referencia" />
+      <div class="grid-2">
+        <div><label>Perfil</label><select id="fltProfile" onchange="renderFaultChecklist()"><option value="PPPoE">PPPoE</option><option value="IP Estática">IP Estática</option><option value="DHCP">DHCP</option></select></div>
+        <div><label>Tipo de Falla</label><select id="fltType" onchange="toggleCustomFault()"><option value="Sin servicio (LED LOS rojo)">Sin servicio (LED LOS)</option><option value="Intermitencia / Cortes">Intermitencia</option><option value="Alta atenuación">Alta atenuación</option><option value="Personalizada">Personalizada</option></select></div>
+      </div>
+      <div id="fltCustomBox" style="display:none;"><label>Falla Personalizada</label><input type="text" id="fltCustomDesc" placeholder="Escribe la falla..." /></div>
+      <div class="grid-2">
+        <input type="text" id="fltGps" placeholder="GPS Falla" readonly />
+        <button type="button" class="btn" style="background:#f97316; color:#fff;" onclick="fillGps('fltGps')">📍 Capturar GPS</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #f43f5e;">
+      <h3 style="color:#f43f5e;">1. Diagnóstico OPM</h3>
+      <div class="grid-2">
+        <div><label>Ref. NAP (dBm)</label><input type="number" id="fltRefPower" step="0.01" value="-16.50" oninput="calcFaultOpm()" /></div>
+        <div><label>Medida (dBm)</label><input type="number" id="fltMeasPower" step="0.01" value="-24.10" oninput="calcFaultOpm()" /></div>
+      </div>
+      <div class="result-box" id="fltOpmResult"></div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #06b6d4;">
+      <h3 style="color:#06b6d4;">2. Localizador Corte OTDR</h3>
+      <div class="grid-3">
+        <div><label>OTDR (m)</label><input type="number" id="fltOtdrDist" value="1420" oninput="calcFaultOtdr()" /></div>
+        <div><label>Holgura %</label><input type="number" id="fltHelix" step="0.1" value="1.2" oninput="calcFaultOtdr()" /></div>
+        <div><label>Cocas (m)</label><input type="number" id="fltLoopsM" value="75" oninput="calcFaultOtdr()" /></div>
+      </div>
+      <div class="result-box" id="fltOtdrResult"></div>
+    </div>
+    <div class="card" style="border-top:3px solid #8b5cf6;">
+      <h3 style="color:#8b5cf6;">3. Hilo TIA-598-C (1-288)</h3>
+      <input type="number" id="fltFiberNum" min="1" max="288" value="27" oninput="calcFaultTia()" />
+      <div class="result-box" id="fltTiaResult"></div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #f59e0b;">
+      <h3 style="color:#f59e0b;">3.5 Materiales Usados en Reparación</h3>
+      <div class="grid-3">
+        <div><label>Conect. SC/APC</label><input type="number" id="matFltConn" value="1" min="0" /></div>
+        <div><label>Mangas Fusión</label><input type="number" id="matFltSleeve" value="0" min="0" /></div>
+        <div><label>Tensores</label><input type="number" id="matFltTens" value="0" min="0" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Metros Drop Reemp.</label><input type="number" id="matFltDrop" value="0" min="0" /></div>
+        <div><label>Roseta / Acoplador</label><input type="number" id="matFltRos" value="0" min="0" /></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">4. Checklist y Evidencia</h3>
+      <div id="fltChecklistBox"></div>
+      <div class="photo-grid" id="fltPhotoGrid" style="margin-top:10px;"></div>
+      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraFaultPhoto()">➕ Agregar Foto</button>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">5. Firma de Conformidad del Cliente</h3>
+      <canvas id="sigCanvasFault" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
+      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasFault'); sigFaultDrawn=false;">🧹 Limpiar Firma</button>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" class="btn btn-emerald" onclick="saveFaultReport(false)">💾 Guardar Ticket</button>
+      <button type="button" class="btn btn-whatsapp" onclick="saveFaultReport(true)">📤 Generar PDF</button>
+    </div>
+  </div>
+</div>
 
 <div id="view-logs" class="view-screen">
   <div class="topbar">
@@ -248,5 +339,6 @@
 <script src="jspdf.umd.min.js"></script>
 <script src="html5-qrcode.min.js"></script>
 <script src="mod-install.js"></script>
+<script src="mod-faults.js"></script>
 </body>
 </html>
