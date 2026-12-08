@@ -945,3 +945,131 @@ getTileImageFromLocal = function(z, x, y) {
   }
   return null;
 };
+// =========================================================================
+// IMPORTADOR DE ARCHIVOS .KML Y .KMZ DESDE GOOGLE EARTH / APPS DE MAPAS
+// =========================================================================
+(function injectKmlImporterUi() {
+  var sumBox = document.getElementById('kmzSummaryBox');
+  if (!sumBox || document.getElementById('kmlFileInput')) return;
+
+  var fileInp = document.createElement('input');
+  fileInp.type = 'file';
+  fileInp.id = 'kmlFileInput';
+  fileInp.accept = '.kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz';
+  fileInp.style.display = 'none';
+  fileInp.onchange = function(e) { handleKmlKmzImport(e); };
+  document.body.appendChild(fileInp);
+
+  var btnImport = document.createElement('button');
+  btnImport.type = 'button';
+  btnImport.className = 'btn btn-violet';
+  btnImport.style.cssText = "margin-bottom:8px; padding:11px; font-size:0.85rem;";
+  btnImport.innerHTML = "📂 Importar .KML / .KMZ (Desde Google Earth / Mapas)";
+  btnImport.setAttribute('onclick', "document.getElementById('kmlFileInput').click()");
+  sumBox.parentNode.insertBefore(btnImport, sumBox);
+})();
+
+async function handleKmlKmzImport(e) {
+  var file = e.target.files.item(0);
+  if (!file) return;
+
+  try {
+    var kmlText = "";
+    if (file.name.toLowerCase().endsWith(".kmz") && typeof JSZip !== 'undefined') {
+      var zip = await JSZip.loadAsync(file);
+      var kmlFile = null;
+      zip.forEach(function(relPath, zipEntry) {
+        if (relPath.toLowerCase().endsWith(".kml") && !kmlFile) kmlFile = zipEntry;
+      });
+      if (!kmlFile) { alert("El archivo .KMZ no contiene ningún mapa .KML válido."); return; }
+      kmlText = await kmlFile.async("string");
+    } else {
+      kmlText = await file.text();
+    }
+
+    var parser = new DOMParser();
+    var xmlDoc = parser.parseFromString(kmlText, "text/xml");
+    var placemarks = xmlDoc.getElementsByTagName("Placemark");
+
+    var addedNodes = 0, addedRoutes = 0;
+
+    for (var i = 0; i < placemarks.length; i++) {
+      var pm = placemarks.item(i);
+      var nameEl = pm.getElementsByTagName("name").item(0);
+      var rawName = nameEl ? nameEl.textContent.trim() : ("Punto_" + (i + 1));
+
+      // Verificar si es una Ruta (LineString)
+      var lineEl = pm.getElementsByTagName("LineString").item(0);
+      if (lineEl) {
+        var coordsEl = lineEl.getElementsByTagName("coordinates").item(0);
+        if (coordsEl) {
+          var pts = coordsEl.textContent.trim().split(/\s+/).map(function(pair) {
+            var parts = pair.split(",");
+            return new Array(parseFloat(parts.at(1)), parseFloat(parts.at(0)));
+          }).filter(function(p) { return !isNaN(p.at(0)) && !isNaN(p.at(1)); });
+
+          if (pts.length >= 2) {
+            var totalM = 0;
+            for (var k = 1; k < pts.length; k++) totalM += calcGeoMeters(pts.at(k - 1), pts.at(k));
+            kmzRoutes.push({
+              id: Date.now() + i,
+              name: rawName,
+              points: pts,
+              colorIdx: kmzActiveTia,
+              cableType: getSelectedCableName(),
+              fiberCap: document.getElementById('kmzFiberCap').value,
+              meters: totalM
+            });
+            addedRoutes++;
+          }
+        }
+        continue;
+      }
+
+      // Verificar si es un Punto (Point: NAP, Mufa o Poste)
+      var pointEl = pm.getElementsByTagName("Point").item(0);
+      if (pointEl) {
+        var pCoords = pointEl.getElementsByTagName("coordinates").item(0);
+        if (pCoords) {
+          var cParts = pCoords.textContent.trim().split(",");
+          var lng = parseFloat(cParts.at(0)), lat = parseFloat(cParts.at(1));
+          if (!isNaN(lat) && !isNaN(lng)) {
+            var detectedType = "POSTE";
+            if (/nap|caja|cto/i.test(rawName)) detectedType = "NAP";
+            else if (/mufa|empalme|manga/i.test(rawName)) detectedType = "MUFA";
+
+            kmzNodes.push({
+              id: Date.now() + i,
+              type: detectedType,
+              name: rawName,
+              lat: lat,
+              lng: lng,
+              colorIdx: kmzActiveTia,
+              cableType: getSelectedCableName(),
+              fiberCap: document.getElementById('kmzFiberCap').value,
+              poleType: document.getElementById('kmzPoleType').value,
+              hardware: document.getElementById('kmzHardware').value,
+              reserveM: 0,
+              cert: null
+            });
+            addedNodes++;
+          }
+        }
+      }
+    }
+
+    if (kmzNodes.length > 0) {
+      radarCenter = { lat: kmzNodes.at(0).lat, lng: kmzNodes.at(0).lng };
+    } else if (kmzRoutes.length > 0) {
+      radarCenter = { lat: kmzRoutes.at(0).points.at(0).at(0), lng: kmzRoutes.at(0).points.at(0).at(1) };
+    }
+
+    drawOspRadar();
+    updateKmzSummary();
+    refreshCertSelector();
+    alert("✅ Importación exitosa:\n• " + addedNodes + " puntos (NAPs/Mufas/Postes)\n• " + addedRoutes + " rutas de fibra calculadas en metros.");
+  } catch (err) {
+    alert("Error al leer el archivo KML/KMZ: " + err.message);
+  }
+  e.target.value = "";
+}
