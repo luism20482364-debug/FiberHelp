@@ -129,26 +129,6 @@ async function exportEngineeringPdf() {
   }
 }
 
-// Auto-inyectar tarjeta violeta del Módulo 4 en la Pantalla de Inicio
-(function mountModule4Card() {
-  var homeContainer = document.querySelector('#view-home .container');
-  var logsBtn = homeContainer ? homeContainer.querySelector('button') : null;
-  if (homeContainer && !document.getElementById('cardMod4')) {
-    var card = document.createElement('div');
-    card.id = 'cardMod4';
-    card.className = 'mission-card';
-    card.style.cssText = "border-color:#8b5cf6; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(46,16,101,0.88));";
-    card.setAttribute('onclick', "openView('eng')");
-    card.innerHTML =
-      '<div style="font-size:1.8rem;">📐</div>' +
-      '<div>' +
-        '<h3 style="margin:0 0 4px; color:#fff;">Módulo 4: Ingeniería y Diseño</h3>' +
-        '<p style="margin:0; font-size:0.78rem; color:#94a3b8;">Presupuesto óptico PON, vanos ADSS, capacidad OLT y Memoria Descriptiva PDF.</p>' +
-      '</div>';
-    if (logsBtn) homeContainer.insertBefore(card, logsBtn);
-    else homeContainer.appendChild(card);
-  }
-})();
 
 calcEngBudget();
 calcEngSag();
