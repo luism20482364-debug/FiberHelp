@@ -203,3 +203,31 @@ async function handleKmlKmzImport(e) {
       if (!kmlFile) { alert("El archivo .KMZ no contiene mapa .KML."); return; }
       kmlText = await kmlFile.async("string");
     } else {
+async function exportAndShareKmz() {
+  if (kmzNodes.length === 0 && kmzRoutes.length === 0) { alert("No hay datos para exportar."); return; }
+  var stylesKml = TIA_COLORS.map(function(c, idx) {
+    return '<Style id="tia_' + idx + '"><IconStyle><color>' + c.kml + '</color><scale>1.2</scale><Icon><href>http://google.com</href></Icon></IconStyle><LineStyle><color>' + c.kml + '</color><width>4</width></LineStyle></Style>';
+  }).join('');
+  var placemarksKml = '';
+  kmzNodes.forEach(function(n) {
+    var tia = TIA_COLORS.at(n.colorIdx);
+    placemarksKml += '<Placemark><name>' + n.name + '</name><styleUrl>#tia_' + n.colorIdx + '</styleUrl><description><![CDATA[<b>Tipo:</b> ' + n.type + '<br/><b>Hilo:</b> ' + tia.name + '<br/><b>Poste:</b> ' + n.poleType + '<br/><b>Herraje:</b> ' + n.hardware + '<br/><b>Reserva:</b> ' + n.reserveM + ' m]]></description><Point><coordinates>' + n.lng + ',' + n.lat + ',0</coordinates></Point></Placemark>';
+  });
+  kmzRoutes.forEach(function(r) {
+    if (r.points && r.points.length >= 2) {
+      var coords = r.points.map(function(pt) { return pt.at(1) + ',' + pt.at(0) + ',0'; }).join(' ');
+      placemarksKml += '<Placemark><name>' + r.name + ' (' + r.meters.toFixed(1) + ' m)</name><styleUrl>#tia_' + r.colorIdx + '</styleUrl><LineString><tessellate>1</tessellate><coordinates>' + coords + '</coordinates></LineString></Placemark>';
+    }
+  });
+  var kmlString = '<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://opengis.net"><Document><name>FiberHelp_OSP</name>' + stylesKml + placemarksKml + '</Document></kml>';
+  if (typeof JSZip !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+    var zip = new JSZip(); zip.file("doc.kml", kmlString);
+    var b64 = await zip.generateAsync({ type: "base64" });
+    var s = await window.Capacitor.Plugins.Filesystem.writeFile({ path: "FiberHelp_OSP_" + Date.now() + ".kmz", data: b64, directory: 'CACHE' });
+    await window.Capacitor.Plugins.Share.share({ title: "Archivo KMZ FiberHelp", url: s.uri });
+  }
+}
+
+renderKmzTiaPalette();
+refreshCertSelector();
+updateKmzSummary();
