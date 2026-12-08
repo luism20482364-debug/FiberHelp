@@ -13,11 +13,11 @@
     .btn-back { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     .topbar h2 { margin: 0; font-size: 1rem; color: #fff; }
     .container { max-width: 680px; margin: auto; padding: 14px; }
-    .home-header { text-align: center; padding: 24px 14px 12px; }
-    .logo-box { width: 82px; height: 82px; margin: 0 auto 10px; border-radius: 22px; background: linear-gradient(135deg, #06b6d4, #0284c7, #1e1b4b); border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(6, 182, 212, 0.65); }
+    .home-header { text-align: center; padding: 22px 14px 10px; }
+    .logo-box { width: 80px; height: 80px; margin: 0 auto 10px; border-radius: 22px; background: linear-gradient(135deg, #06b6d4, #0284c7, #1e1b4b); border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(6, 182, 212, 0.65); }
     .gps-chip { display: inline-block; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #10b981; padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; margin-top: 8px; }
-    .mission-card { background: linear-gradient(145deg, rgba(15,23,42,0.92), rgba(8,47,73,0.88)); border: 1.5px solid #06b6d4; border-radius: 14px; padding: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
-    .card { background: rgba(15, 23, 42, 0.90); backdrop-filter: blur(8px); border: 1px solid #1e293b; border-radius: 13px; padding: 15px; margin-bottom: 14px; }
+    .mission-card { background: linear-gradient(145deg, rgba(15,23,42,0.92), rgba(8,47,73,0.88)); border: 1.5px solid #06b6d4; border-radius: 14px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,0.55); }
+    .card { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); border: 1px solid #1e293b; border-radius: 13px; padding: 15px; margin-bottom: 14px; }
     .card h3 { margin: 0 0 11px; font-size: 0.96rem; }
     label { display: block; font-size: 0.77rem; color: #94a3b8; margin-bottom: 4px; font-weight: 600; }
     input, select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #334155; background: #090f1d; color: #f8fafc; font-size: 0.9rem; margin-bottom: 10px; }
@@ -38,47 +38,26 @@
     .photo-slot img { width: 100%; height: 90px; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 5px; }
     .photo-empty { height: 90px; background: #090f1d; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.74rem; margin-bottom: 5px; cursor: pointer; }
     .del-photo { position: absolute; top: 4px; right: 4px; background: #f43f5e; color: #fff; border: none; border-radius: 50%; width: 21px; height: 21px; font-weight: bold; }
+    .tia-palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+    .tia-btn { border-radius: 8px; padding: 6px 2px; font-size: 0.68rem; font-weight: 800; text-align: center; cursor: pointer; }
     .log-item { background: #162033; border: 1px solid #334155; border-radius: 9px; padding: 11px; margin-bottom: 9px; font-size: 0.83rem; }
   </style>
 </head>
-</body>
+<body>
+
 <svg id="fiberBgSvg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; background:#030712;">
   <defs>
-    <linearGradient id="fibCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.05"/>
-      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.05"/>
-    </linearGradient>
-    <linearGradient id="fibEmerald" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.05"/>
-      <stop offset="50%" stop-color="#34d399" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0.05"/>
-    </linearGradient>
-    <linearGradient id="fibViolet" x1="0%" y1="100%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.05"/>
-      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.40"/>
-      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.05"/>
-    </linearGradient>
+    <linearGradient id="fibCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.05"/><stop offset="50%" stop-color="#38bdf8" stop-opacity="0.55"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0.05"/></linearGradient>
+    <linearGradient id="fibEmerald" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.05"/><stop offset="50%" stop-color="#34d399" stop-opacity="0.45"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.05"/></linearGradient>
+    <linearGradient id="fibViolet" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.05"/><stop offset="50%" stop-color="#a78bfa" stop-opacity="0.40"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.05"/></linearGradient>
   </defs>
-  <!-- Pistas técnicas de circuito -->
   <path d="M0 120 H110 L150 160 H400" stroke="#0f294a" stroke-width="1.5" fill="none"/>
   <path d="M0 640 H220 L260 600 H400" stroke="#0f294a" stroke-width="1.5" fill="none"/>
   <path d="M75 0 V280 L115 320 V800" stroke="#0f294a" stroke-width="1.5" fill="none"/>
-  <!-- Haces curvos de Fibra Óptica luminosos -->
   <path d="M-30 160 C 120 160, 140 360, 290 360 S 390 220, 440 220" stroke="url(#fibCyan)" stroke-width="3" fill="none"/>
-  <path d="M-30 176 C 120 176, 140 376, 290 376 S 390 236, 440 236" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1.2" fill="none"/>
   <path d="M-30 560 C 130 560, 180 390, 320 390 S 400 520, 440 520" stroke="url(#fibEmerald)" stroke-width="2.8" fill="none"/>
-  <path d="M-30 574 C 130 574, 180 404, 320 404 S 400 534, 440 534" stroke="#10b981" stroke-opacity="0.20" stroke-width="1.2" fill="none"/>
   <path d="M180 -20 C 180 200, 280 280, 280 520 S 160 680, 160 820" stroke="url(#fibViolet)" stroke-width="2.2" fill="none"/>
-  <!-- Nodos de empalme láser -->
-  <circle cx="150" cy="160" r="14" fill="#06b6d4" fill-opacity="0.15"/>
-  <circle cx="150" cy="160" r="3.5" fill="#38bdf8"/>
-  <circle cx="290" cy="360" r="18" fill="#06b6d4" fill-opacity="0.18"/>
-  <circle cx="290" cy="360" r="4" fill="#06b6d4"/>
-  <circle cx="320" cy="390" r="16" fill="#10b981" fill-opacity="0.18"/>
-  <circle cx="320" cy="390" r="3.8" fill="#10b981"/>
-  <circle cx="115" cy="320" r="12" fill="#8b5cf6" fill-opacity="0.18"/>
-  <circle cx="115" cy="320" r="3.2" fill="#a78bfa"/>
+  <circle cx="150" cy="160" r="3.5" fill="#38bdf8"/><circle cx="290" cy="360" r="4" fill="#06b6d4"/><circle cx="320" cy="390" r="3.8" fill="#10b981"/><circle cx="115" cy="320" r="3.2" fill="#a78bfa"/>
 </svg>
 
 <input type="file" id="globalCameraInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoCaptured(event)" />
@@ -88,31 +67,30 @@
   <div class="home-header">
     <div class="logo-box"><span style="font-size:2.6rem; font-weight:900; color:#ffffff; font-style:italic; text-shadow:0 2px 12px #06b6d4;">F</span></div>
     <h1 style="margin:4px 0 2px; font-size:1.5rem; letter-spacing:1.2px;">FIBERHELP</h1>
-    <div style="font-size:0.82rem; color:#94a3b8;">Suite Integral de Fibra Óptica • Fase 1</div>
-    <div class="gps-chip">● Sistema Modular Listo</div>
+    <div style="font-size:0.82rem; color:#94a3b8;">Suite Integral de Fibra Óptica</div>
+    <div class="gps-chip">● GPS Listo para Campo</div>
   </div>
-   <div class="container">
+  <div class="container">
     <div class="mission-card" onclick="openView('install')">
       <div style="font-size:1.8rem;">🔌</div>
-      <div>
-        <h3 style="margin:0 0 4px; color:#fff;">Módulo 1: Instalación FTTH</h3>
-        <p style="margin:0; font-size:0.78rem; color:#94a3b8;">NAP, potencia OPM, perfil WAN, escáner ONT, fotos, firma y Acta PDF.</p>
-      </div>
+      <div><h3 style="margin:0 0 4px; color:#fff;">Módulo 1: Instalación FTTH</h3><p style="margin:0; font-size:0.78rem; color:#94a3b8;">NAP, potencia OPM, perfil WAN, escáner ONT, fotos, firma y Acta PDF.</p></div>
     </div>
-
     <div class="mission-card" style="border-color:#f97316; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(67,20,7,0.88));" onclick="openView('faults')">
       <div style="font-size:1.8rem;">🛠️</div>
-      <div>
-        <h3 style="margin:0 0 4px; color:#fff;">Módulo 2: Resolución de Fallas</h3>
-        <p style="margin:0; font-size:0.78rem; color:#94a3b8;">Auto-llenado WhatsApp, OPM, cortes OTDR, TIA-598-C, materiales y firma.</p>
-      </div>
+      <div><h3 style="margin:0 0 4px; color:#fff;">Módulo 2: Resolución de Fallas</h3><p style="margin:0; font-size:0.78rem; color:#94a3b8;">Auto-llenado WhatsApp, OPM, cortes OTDR, TIA-598-C, materiales y firma.</p></div>
     </div>
-
+    <div class="mission-card" style="border-color:#10b981; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(6,78,59,0.88));" onclick="openView('kmz')">
+      <div style="font-size:1.8rem;">🏗️</div>
+      <div><h3 style="margin:0 0 4px; color:#fff;">Módulo 3: Construcción y OSP</h3><p style="margin:0; font-size:0.78rem; color:#94a3b8;">Postes, herrajes, cocas, certificación óptica e importación/exportación KML/KMZ.</p></div>
+    </div>
+    <div class="mission-card" style="border-color:#8b5cf6; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(46,16,101,0.88));" onclick="openView('eng')">
+      <div style="font-size:1.8rem;">📐</div>
+      <div><h3 style="margin:0 0 4px; color:#fff;">Módulo 4: Ingeniería y Diseño</h3><p style="margin:0; font-size:0.78rem; color:#94a3b8;">Presupuesto óptico PON, vanos ADSS, capacidad OLT y Memoria Descriptiva PDF.</p></div>
+    </div>
     <button type="button" class="btn btn-dark" style="padding:13px;" onclick="openView('logs')">
       📂 Bitácora e Inventario de Jornada (<span id="globalLogCount">0</span>)
     </button>
   </div>
-
 </div>
 <div id="view-install" class="view-screen">
   <div class="topbar">
@@ -208,21 +186,13 @@
     </div>
   </div>
 </div>
-  
+
 <div id="view-faults" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
     <h2>Resolución de Fallas</h2>
     <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveFaultReport(false)">💾 Guardar</button>
   </div>
-  <div class="mission-card" style="border-color:#10b981; background:linear-gradient(145deg, rgba(15,23,42,0.92), rgba(6,78,59,0.88));" onclick="openView('kmz')">
-  <div style="font-size:1.8rem;">🗺️</div>
-  <div>
-    <h3 style="margin:0 0 4px; color:#fff;">Módulo 3: Despliegue y KMZ</h3>
-    <p style="margin:0; font-size:0.78rem; color:#94a3b8;">Mapa, colores TIA, herrajes, reservas cocas, certificación y archivo .KMZ.</p>
-  </div>
-</div>
-
   <div class="container">
     <div class="card" style="border-top:3px solid #f97316;">
       <h3 style="color:#f97316;">0. Ticket y Falla Reportada</h3>
@@ -263,6 +233,7 @@
       </div>
       <div class="result-box" id="fltOtdrResult"></div>
     </div>
+
     <div class="card" style="border-top:3px solid #8b5cf6;">
       <h3 style="color:#8b5cf6;">3. Hilo TIA-598-C (1-288)</h3>
       <input type="number" id="fltFiberNum" min="1" max="288" value="27" oninput="calcFaultTia()" />
@@ -274,42 +245,18 @@
       <div class="grid-3">
         <div><label>Conect. SC/APC</label><input type="number" id="matFltConn" value="1" min="0" /></div>
         <div><label>Mangas Fusión</label><input type="number" id="matFltSleeve" value="0" min="0" /></div>
-        <div><label>Tensores</label><input type="number" id="matFltTens" value="0" min="0" /></div>
-      </div>
-      <div class="grid-2">
-        <div><label>Metros Drop Reemp.</label><input type="number" id="matFltDrop" value="0" min="0" /></div>
-        <div><label>Roseta / Acoplador</label><input type="number" id="matFltRos" value="0" min="0" /></div>
-      </div>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">4. Checklist y Evidencia</h3>
-      <div id="fltChecklistBox"></div>
-      <div class="photo-grid" id="fltPhotoGrid" style="margin-top:10px;"></div>
-      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraFaultPhoto()">➕ Agregar Foto</button>
-    </div>
-
-    <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">5. Firma de Conformidad del Cliente</h3>
-      <canvas id="sigCanvasFault" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
-      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasFault'); sigFaultDrawn=false;">🧹 Limpiar Firma</button>
-    </div>
-
-    <div class="grid-2">
-      <button type="button" class="btn btn-emerald" onclick="saveFaultReport(false)">💾 Guardar Ticket</button>
-      <button type="button" class="btn btn-whatsapp" onclick="saveFaultReport(true)">📤 Generar PDF</button>
-    </div>
-  </div>
-</div>
 <div id="view-kmz" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
-    <h2>Construcción y KMZ</h2>
+    <h2>Construcción y OSP</h2>
     <button type="button" class="btn btn-emerald" style="width:auto; padding:6px 12px; font-size:0.78rem;" onclick="saveKmzProjectToLog()">💾 Guardar</button>
   </div>
   <div class="container">
     <div class="card" style="border-top:3px solid #10b981;">
-      <h3 style="color:#10b981;">1. Color TIA, Herrajes y Tipo de Cable</h3>
+      <h3 style="color:#10b981;">1. Inventario de Obra, Herrajes e Importación KML</h3>
+      <input type="file" id="kmlFileInput" accept=".kml,.kmz" style="display:none;" onchange="handleKmlKmzImport(event)" />
+      <button type="button" class="btn btn-violet" style="margin-bottom:10px; padding:11px;" onclick="document.getElementById('kmlFileInput').click()">📂 Importar .KML / .KMZ (Desde App de Mapas)</button>
+      <label>Color Hilo TIA-598-C</label>
       <div class="tia-palette" id="kmzTiaPalette"></div>
       <div class="grid-2">
         <div><label>Tipo Cable</label><select id="kmzCableType" onchange="toggleCustomCable()"><option value="ADSS Span 100m">ADSS Span 100m</option><option value="ADSS Span 200m">ADSS Span 200m</option><option value="Figura 8">Figura 8</option><option value="Subterráneo">Subterráneo</option><option value="Personalizado">Escribir manual...</option></select></div>
@@ -321,22 +268,16 @@
         <div><label>Herraje / Anclaje</label><select id="kmzHardware"><option value="Suspensión (Paso)">Suspensión (Paso)</option><option value="Retención Simple">Retención Simple</option><option value="Retención Doble">Retención Doble</option><option value="Sin Herraje">Sin Herraje</option></select></div>
         <div><label>Reserva Coca (m)</label><input type="number" id="kmzReserveM" value="0" min="0" step="5" /></div>
       </div>
-      <div id="kmzMap"></div>
       <div class="grid-3" style="margin-bottom:8px;">
-        <button type="button" class="btn btn-dark" style="padding:8px 4px; font-size:0.78rem;" onclick="centerMapGps(false)">🎯 Mi GPS</button>
-        <button type="button" class="btn btn-dark" style="padding:8px 4px; font-size:0.78rem;" onclick="toggleMapLayer()">🛰️ Capas</button>
-        <button type="button" class="btn btn-cyan" style="padding:8px 4px; font-size:0.78rem;" onclick="openCurrentCenterInGoogleMaps()">🌍 Google Maps</button>
+        <button type="button" class="btn btn-cyan" onclick="addOspElementWithGps('NAP')">+ NAP (GPS)</button>
+        <button type="button" class="btn btn-violet" onclick="addOspElementWithGps('MUFA')">+ Mufa (GPS)</button>
+        <button type="button" class="btn btn-amber" onclick="addOspElementWithGps('POSTE')">+ Poste (GPS)</button>
       </div>
-      <div class="grid-3">
-        <button type="button" class="btn btn-cyan" onclick="setKmzTool('NAP')">+ NAP</button>
-        <button type="button" class="btn btn-violet" onclick="setKmzTool('MUFA')">+ Mufa</button>
-        <button type="button" class="btn btn-amber" onclick="setKmzTool('POSTE')">+ Poste</button>
-      </div>
-      <div class="grid-2" style="margin-top:8px;">
-        <button type="button" class="btn btn-emerald" id="btnTraceRoute" onclick="toggleRouteDrawing()">〰️ Iniciar Trazado Ruta</button>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-emerald" onclick="addManualCableSpan()">➕ Tramo Fibra (m)</button>
         <button type="button" class="btn btn-dark" onclick="clearKmzElements()">🗑️ Limpiar</button>
       </div>
-      <div class="result-box" id="kmzSummaryBox">Selecciona una herramienta y toca el mapa.</div>
+      <div class="result-box" id="kmzSummaryBox">Agrega elementos con GPS o importa un archivo .KML / .KMZ.</div>
     </div>
 
     <div class="card" style="border-top:3px solid #06b6d4;">
@@ -432,7 +373,7 @@
       <h3 style="color:#25D366;">5. Exportar Memoria Descriptiva (PDF)</h3>
       <div class="grid-2">
         <div><label>Nombre del Proyecto</label><input type="text" id="engProjName" placeholder="Ej. Despliegue FTTH El Samán" /></div>
-        <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
+                <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
       </div>
       <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">📄 Generar Memoria Descriptiva PDF</button>
     </div>
@@ -471,10 +412,11 @@
     <button type="button" class="btn btn-dark" onclick="document.getElementById('photoSourceModal').style.display='none'">Cancelar</button>
   </div>
 </div>
+
 <div id="previewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2,6,23,0.94); z-index:3000; overflow-y:auto; padding:14px;">
-  <div style="background:#ffffff; color:#0f172a; max-width:580px; margin:15px auto; border-radius:12px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.7);">
+  <div style="background:#ffffff; color:#0f172a; max-width:580px; margin:15px auto; border-radius:12px; padding:16px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0284c7; padding-bottom:8px; margin-bottom:10px;">
-      <strong style="color:#0284c7; font-size:1rem;">VISTA PREVIA DEL REPORTE</strong>
+      <strong style="color:#0284c7;">VISTA PREVIA DEL REPORTE</strong>
       <button type="button" onclick="closePreviewModal()" style="background:#f43f5e; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-weight:bold;">✕</button>
     </div>
     <div id="previewContent" style="font-size:0.85rem; line-height:1.5;"></div>
@@ -485,8 +427,6 @@
   </div>
 </div>
 
-<link rel="stylesheet" href="leaflet.css" />
-<script src="leaflet.js"></script>
 <script src="jszip.min.js"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="html5-qrcode.min.js"></script>
@@ -496,4 +436,3 @@
 <script src="mod-eng.js"></script>
 </body>
 </html>
-
