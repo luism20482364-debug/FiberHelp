@@ -2,7 +2,6 @@
 // MOD-ENG.JS - INGENIERÍA Y DISEÑO DE RED + BITÁCORA COMPLETA
 // =========================================================================
 (function renderEngAndLogsViews() {
-  // 1. Asegurar vista de Ingeniería completa
   var engView = document.getElementById('view-eng');
   if (!engView) {
     engView = document.createElement('div');
@@ -35,7 +34,6 @@
         '</div>' +
         '<div class="result-box" id="engBudgetResult"></div>' +
       '</div>' +
-
       '<div class="card" style="border-top:3px solid #f59e0b;">' +
         '<h3 style="color:#f59e0b;">2. Vanos y Flecha ADSS</h3>' +
         '<div class="grid-2">' +
@@ -82,7 +80,6 @@
       '</div>' +
     '</div>';
 
-  // 2. Asegurar vista de Bitácora e Inventario completa
   var logsView = document.getElementById('view-logs');
   if (!logsView) {
     logsView = document.createElement('div');
@@ -112,7 +109,6 @@
       '<div id="globalLogsContainer"></div>' +
     '</div>';
 })();
-
 function calcEngBudget() {
   var maxBudget = parseFloat(document.getElementById('engPonClass').value) || 32;
   var att = parseFloat(document.getElementById('engLambda').value) || 0.25;
@@ -152,3 +148,92 @@ function calcEngSag() {
   var box = document.getElementById('engSagResult');
   if (box) {
     box.style.borderLeftColor = color;
+    box.innerHTML = '<div>Flecha: <strong>' + sagM.toFixed(2) + ' m</strong> | Tensión: <strong>' + tensionKgf.toFixed(1) + ' kgf</strong></div><div>Gálibo al suelo: <strong>' + clearanceM.toFixed(2) + ' m</strong></div><span class="pill-status" style="background:' + color + ';">' + (ok ? '✓ CUMPLE GÁLIBO (≥ 5.5 m)' : '⚠ GÁLIBO BAJO (< 5.5 m)') + '</span>';
+  }
+}
+
+function engFromDbm() {
+  var dbm = parseFloat(document.getElementById('engDbm').value);
+  if (isNaN(dbm)) return;
+  var mw = Math.pow(10, dbm / 10);
+  document.getElementById('engMw').value = mw.toFixed(6);
+  document.getElementById('engUwResult').innerHTML = 'Potencia Lineal: <strong>' + (mw * 1000).toFixed(3) + ' µW</strong>';
+}
+
+function engFromMw() {
+  var mw = parseFloat(document.getElementById('engMw').value);
+  if (isNaN(mw) || mw <= 0) return;
+  var dbm = 10 * Math.log10(mw);
+  document.getElementById('engDbm').value = dbm.toFixed(2);
+  document.getElementById('engUwResult').innerHTML = 'Potencia Lineal: <strong>' + (mw * 1000).toFixed(3) + ' µW</strong>';
+}
+
+function calcEngCapacity() {
+  var box = document.getElementById('engCapacityResult');
+  if (!box) return;
+  var hp = parseInt(document.getElementById('engHp').value) || 0;
+  var pen = parseFloat(document.getElementById('engPenPct').value) || 50;
+  var rat = parseInt(document.getElementById('engPonRatio').value) || 64;
+  var nap = parseInt(document.getElementById('engNapSize').value) || 16;
+  var plan = parseFloat(document.getElementById('engAvgPlan').value) || 200;
+
+  var subs = Math.ceil(hp * (pen / 100));
+  var naps = Math.ceil(subs / nap);
+  var pons = Math.ceil(subs / rat);
+  var bwGbps = ((subs * plan) / 25) / 1000;
+
+  box.style.borderLeftColor = "#8b5cf6";
+  box.innerHTML = '<div>Abonados: <strong>' + subs + '</strong> | Cajas NAP (' + nap + 'P): <strong style="color:#06b6d4;">' + naps + '</strong></div><div>Puertos PON OLT (1:' + rat + '): <strong style="color:#10b981;">' + pons + '</strong> | Troncal: <strong>' + bwGbps.toFixed(2) + ' Gbps</strong></div>';
+}
+
+function saveEngineeringProjectToLog() {
+  var proj = document.getElementById('engProjName').value.trim() || "Diseño Red FTTH";
+  var budgetTxt = document.getElementById('engBudgetResult').innerText.replace(/\n+/g, " ");
+  var sagTxt = document.getElementById('engSagResult').innerText.replace(/\n+/g, " ");
+  var capTxt = document.getElementById('engCapacityResult').innerText.replace(/\n+/g, " ");
+
+  var entry = {
+    id: Date.now(), type: "INGENIERÍA Y DISEÑO", date: new Date().toLocaleString(), title: proj,
+    details: "Presupuesto PON: " + budgetTxt + " | Mecánico ADSS: " + sagTxt + " | Capacidad OLT: " + capTxt, photos: []
+  };
+  appLogs.unshift(entry);
+  try { localStorage.setItem('fiberhelp_logs_v2', JSON.stringify(appLogs)); } catch (e) {}
+  document.getElementById('globalLogCount').innerText = appLogs.length;
+  alert("✓ Proyecto de Ingeniería guardado en Bitácora Global.");
+}
+
+async function exportEngineeringPdf() {
+  if (!window.jspdf) { alert("Error cargando motor PDF."); return; }
+  var proj = document.getElementById('engProjName').value.trim() || "Proyecto Red FTTH";
+  var auth = document.getElementById('engProjAuthor').value.trim() || "Ingeniería FiberHelp";
+
+  var doc = new window.jspdf.jsPDF();
+  doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 28, 'F');
+  doc.setFillColor(139, 92, 246); doc.rect(0, 28, 210, 2, 'F');
+  doc.setTextColor(56, 189, 248); doc.setFontSize(15); doc.setFont(undefined, "bold");
+  doc.text("FIBERHELP - MEMORIA DESCRIPTIVA DE INGENIERÍA", 14, 14);
+  doc.setTextColor(226, 232, 240); doc.setFontSize(9.5); doc.setFont(undefined, "normal");
+  doc.text("Proyecto: " + proj + "  |  Fecha: " + new Date().toLocaleDateString(), 14, 22);
+
+  doc.setTextColor(20, 20, 20); doc.setFontSize(11); doc.setFont(undefined, "bold");
+  doc.text("Proyectista Responsable: " + auth, 14, 40);
+
+  doc.setFont(undefined, "normal"); doc.setFontSize(10);
+  var bodyTxt =
+    "1. PRESUPUESTO ÓPTICO PON:\n" + document.getElementById('engBudgetResult').innerText.replace(/\n+/g, " | ") +
+    "\n\n2. DISEÑO MECÁNICO DE VANOS ADSS:\n" + document.getElementById('engSagResult').innerText.replace(/\n+/g, " | ") +
+    "\n\n3. DIMENSIONAMIENTO OLT Y CAPACIDAD DE TRONCAL:\n" + document.getElementById('engCapacityResult').innerText.replace(/\n+/g, " | ");
+
+  doc.text(doc.splitTextToSize(bodyTxt, 180), 14, 50);
+
+  var b64 = doc.output('datauristring').split(',').at(1);
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share) {
+    var s = await window.Capacitor.Plugins.Filesystem.writeFile({ path: "Memoria_Ingenieria_" + proj.replace(/\s+/g, "_") + ".pdf", data: b64, directory: 'CACHE' });
+    await window.Capacitor.Plugins.Share.share({ title: "Memoria de Ingeniería FiberHelp", url: s.uri });
+  }
+}
+
+calcEngBudget();
+calcEngSag();
+engFromDbm();
+calcEngCapacity();
