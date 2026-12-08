@@ -186,7 +186,6 @@
     </div>
   </div>
 </div>
-
 <div id="view-faults" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
@@ -245,6 +244,34 @@
       <div class="grid-3">
         <div><label>Conect. SC/APC</label><input type="number" id="matFltConn" value="1" min="0" /></div>
         <div><label>Mangas Fusión</label><input type="number" id="matFltSleeve" value="0" min="0" /></div>
+        <div><label>Tensores</label><input type="number" id="matFltTens" value="0" min="0" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Metros Drop Reemp.</label><input type="number" id="matFltDrop" value="0" min="0" /></div>
+        <div><label>Roseta / Acoplador</label><input type="number" id="matFltRos" value="0" min="0" /></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">4. Checklist y Evidencia</h3>
+      <div id="fltChecklistBox"></div>
+      <div class="photo-grid" id="fltPhotoGrid" style="margin-top:10px;"></div>
+      <button type="button" class="btn btn-dark" style="border:1px dashed #f59e0b; color:#f59e0b;" onclick="addExtraFaultPhoto()">➕ Agregar Foto</button>
+    </div>
+
+    <div class="card" style="border-top:3px solid #10b981;">
+      <h3 style="color:#10b981;">5. Firma de Conformidad del Cliente</h3>
+      <canvas id="sigCanvasFault" width="320" height="120" style="width:100%; height:120px; background:#ffffff; border-radius:8px; touch-action:none; border:2px dashed #334155;"></canvas>
+      <button type="button" class="btn btn-dark" style="margin-top:6px; padding:6px; font-size:0.78rem;" onclick="clearSignature('sigCanvasFault'); sigFaultDrawn=false;">🧹 Limpiar Firma</button>
+    </div>
+
+    <div class="grid-2">
+      <button type="button" class="btn btn-emerald" onclick="saveFaultReport(false)">💾 Guardar Ticket</button>
+      <button type="button" class="btn btn-whatsapp" onclick="saveFaultReport(true)">📤 Generar PDF</button>
+    </div>
+  </div>
+</div>
+
 <div id="view-kmz" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
@@ -291,10 +318,6 @@
       <button type="button" class="btn btn-cyan" onclick="savePortCertification()">💾 Guardar Certificación</button>
     </div>
 
-    <button type="button" class="btn btn-whatsapp" style="padding:13px;" onclick="exportAndShareKmz()">📦 Exportar Archivo .KMZ</button>
-  </div>
-</div>
-
 <div id="view-eng" class="view-screen">
   <div class="topbar">
     <button type="button" class="btn-back" onclick="openView('home')">← Inicio</button>
@@ -315,20 +338,8 @@
       </div>
       <div class="grid-3">
         <div><label>Conect.</label><input type="number" id="engConn" value="2" oninput="calcEngBudget()" /></div>
-        <div>
-          <label>Split N1 / Tap</label>
-          <select id="engSp1" onchange="calcEngBudget()">
-            <option value="0">Ninguno (0 dB)</option><option value="3.5">1:2 (3.5 dB)</option><option value="7.2" selected>1:4 (7.2 dB)</option><option value="10.5">1:8 (10.5 dB)</option><option value="13.8">1:16 (13.8 dB)</option>
-            <option value="0.7">Tap 10/90 Paso (0.7 dB)</option><option value="10.8">Tap 10/90 Deriv (10.8 dB)</option><option value="1.2">Tap 20/80 Paso (1.2 dB)</option><option value="7.5">Tap 20/80 Deriv (7.5 dB)</option>
-            <option value="1.8">Tap 30/70 Paso (1.8 dB)</option><option value="5.6">Tap 30/70 Deriv (5.6 dB)</option><option value="2.5">Tap 40/60 Paso (2.5 dB)</option><option value="4.3">Tap 40/60 Deriv (4.3 dB)</option>
-          </select>
-        </div>
-        <div>
-          <label>Split N2 / NAP</label>
-          <select id="engSp2" onchange="calcEngBudget()">
-            <option value="0">Ninguno (0 dB)</option><option value="3.5">1:2 (3.5 dB)</option><option value="7.2">1:4 (7.2 dB)</option><option value="10.5" selected>1:8 (10.5 dB)</option><option value="13.8">1:16 (13.8 dB)</option><option value="17.2">1:32 (17.2 dB)</option>
-          </select>
-        </div>
+        <div><label>Split N1</label><select id="engSp1" onchange="calcEngBudget()"><option value="0">0 dB</option><option value="3.5">1:2 (3.5 dB)</option><option value="7.2" selected>1:4 (7.2 dB)</option><option value="10.5">1:8 (10.5 dB)</option><option value="13.8">1:16 (13.8 dB)</option></select></div>
+        <div><label>Split N2</label><select id="engSp2" onchange="calcEngBudget()"><option value="0">0 dB</option><option value="3.5">1:2 (3.5 dB)</option><option value="7.2">1:4 (7.2 dB)</option><option value="10.5" selected>1:8 (10.5 dB)</option><option value="13.8">1:16 (13.8 dB)</option><option value="17.2">1:32 (17.2 dB)</option></select></div>
       </div>
       <div class="result-box" id="engBudgetResult"></div>
     </div>
@@ -362,9 +373,9 @@
         <div><label>Penetración (%)</label><input type="number" id="engPenPct" value="50" min="1" max="100" oninput="calcEngCapacity()" /></div>
       </div>
       <div class="grid-3">
-        <div><label>Ratio PON</label><select id="engPonRatio" onchange="calcEngCapacity()"><option value="64" selected>1:64 (GPON)</option><option value="128">1:128 (XGS/GPON)</option><option value="32">1:32 (Premium)</option></select></div>
-        <div><label>Puertos/NAP</label><select id="engNapSize" onchange="calcEngCapacity()"><option value="8">8 Puertos</option><option value="16" selected>16 Puertos</option></select></div>
-        <div><label>Plan Prom. (Mbps)</label><input type="number" id="engAvgPlan" value="200" oninput="calcEngCapacity()" /></div>
+        <div><label>Ratio PON</label><select id="engPonRatio" onchange="calcEngCapacity()"><option value="64" selected>1:64</option><option value="128">1:128</option><option value="32">1:32</option></select></div>
+        <div><label>Puertos/NAP</label><select id="engNapSize" onchange="calcEngCapacity()"><option value="8">8P</option><option value="16" selected>16P</option></select></div>
+        <div><label>Plan (Mbps)</label><input type="number" id="engAvgPlan" value="200" oninput="calcEngCapacity()" /></div>
       </div>
       <div class="result-box" id="engCapacityResult"></div>
     </div>
@@ -372,8 +383,8 @@
     <div class="card" style="border-top:3px solid #25D366;">
       <h3 style="color:#25D366;">5. Exportar Memoria Descriptiva (PDF)</h3>
       <div class="grid-2">
-        <div><label>Nombre del Proyecto</label><input type="text" id="engProjName" placeholder="Ej. Despliegue FTTH El Samán" /></div>
-                <div><label>Ingeniero / Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ej. Ing. Alexander" /></div>
+        <div><label>Proyecto</label><input type="text" id="engProjName" placeholder="Despliegue FTTH" /></div>
+        <div><label>Proyectista</label><input type="text" id="engProjAuthor" placeholder="Ing. Alexander" /></div>
       </div>
       <button type="button" class="btn btn-whatsapp" style="padding:12px;" onclick="exportEngineeringPdf()">📄 Generar Memoria Descriptiva PDF</button>
     </div>
