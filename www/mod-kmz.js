@@ -44,7 +44,6 @@ function calcGeoMeters(p1, p2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-// Registrar elemento (NAP, Mufa o Poste) usando GPS directo del teléfono
 function addOspElementWithGps(type) {
   var tia = TIA_COLORS.at(kmzActiveTia);
   var countSame = kmzNodes.filter(function(n) { return n.type === type; }).length + 1;
@@ -80,8 +79,6 @@ function addOspElementWithGps(type) {
     saveNode(10.2345, -66.6590);
   }
 }
-
-// Registrar tramo de cable tendido manualmente en metros
 function addManualCableSpan() {
   var metersStr = prompt("Metros de cable tendido en este tramo:", "120");
   var meters = parseFloat(metersStr);
@@ -168,7 +165,6 @@ function savePortCertification() {
   node.cert = { inputPower: parseFloat(document.getElementById('certInputPower').value) || 0, ports: ports };
   alert("✓ Certificación guardada en " + node.name);
 }
-
 function saveKmzProjectToLog() {
   if (kmzNodes.length === 0 && kmzRoutes.length === 0) { alert("Agrega elementos o importa un KML/KMZ primero."); return; }
   var naps = kmzNodes.filter(function(n) { return n.type === 'NAP'; }).length;
@@ -203,6 +199,53 @@ async function handleKmlKmzImport(e) {
       if (!kmlFile) { alert("El archivo .KMZ no contiene mapa .KML."); return; }
       kmlText = await kmlFile.async("string");
     } else {
+      kmlText = await file.text();
+    }
+    var xmlDoc = new DOMParser().parseFromString(kmlText, "text/xml");
+    var placemarks = xmlDoc.getElementsByTagName("Placemark");
+    var addedNodes = 0, addedRoutes = 0;
+
+    for (var i = 0; i < placemarks.length; i++) {
+      var pm = placemarks.item(i);
+      var nameEl = pm.getElementsByTagName("name").item(0);
+      var rawName = nameEl ? nameEl.textContent.trim() : ("Elemento_" + (i + 1));
+      var lineEl = pm.getElementsByTagName("LineString").item(0);
+      if (lineEl) {
+        var coordsEl = lineEl.getElementsByTagName("coordinates").item(0);
+        if (coordsEl) {
+          var pts = coordsEl.textContent.trim().split(/\s+/).map(function(pair) {
+            var parts = pair.split(",");
+            return new Array(parseFloat(parts.at(1)), parseFloat(parts.at(0)));
+          }).filter(function(p) { return !isNaN(p.at(0)) && !isNaN(p.at(1)); });
+          if (pts.length >= 2) {
+            var totalM = 0;
+            for (var k = 1; k < pts.length; k++) totalM += calcGeoMeters(pts.at(k - 1), pts.at(k));
+            kmzRoutes.push({ id: Date.now() + i, name: rawName, points: pts, colorIdx: kmzActiveTia, cableType: getSelectedCableName(), fiberCap: document.getElementById('kmzFiberCap').value, meters: totalM });
+            addedRoutes++;
+          }
+        }
+        continue;
+      }
+      var pointEl = pm.getElementsByTagName("Point").item(0);
+      if (pointEl) {
+        var pCoords = pointEl.getElementsByTagName("coordinates").item(0);
+        if (pCoords) {
+          var cParts = pCoords.textContent.trim().split(",");
+          var lng = parseFloat(cParts.at(0)), lat = parseFloat(cParts.at(1));
+          if (!isNaN(lat) && !isNaN(lng)) {
+            var detType = /nap|caja|cto/i.test(rawName) ? "NAP" : (/mufa|empalme|manga/i.test(rawName) ? "MUFA" : "POSTE");
+            kmzNodes.push({ id: Date.now() + i, type: detType, name: rawName, lat: lat, lng: lng, colorIdx: kmzActiveTia, cableType: getSelectedCableName(), fiberCap: document.getElementById('kmzFiberCap').value, poleType: document.getElementById('kmzPoleType').value, hardware: document.getElementById('kmzHardware').value, reserveM: 0, cert: null });
+            addedNodes++;
+          }
+        }
+      }
+    }
+    updateKmzSummary(); refreshCertSelector();
+    alert("✅ Importado:\n• " + addedNodes + " puntos\n• " + addedRoutes + " tramos de fibra");
+  } catch (err) { alert("Error al leer archivo: " + err.message); }
+  e.target.value = "";
+}
+
 async function exportAndShareKmz() {
   if (kmzNodes.length === 0 && kmzRoutes.length === 0) { alert("No hay datos para exportar."); return; }
   var stylesKml = TIA_COLORS.map(function(c, idx) {
