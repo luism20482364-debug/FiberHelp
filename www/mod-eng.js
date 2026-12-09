@@ -237,3 +237,109 @@ calcEngBudget();
 calcEngSag();
 engFromDbm();
 calcEngCapacity();
+// =========================================================================
+// CÁLCULO AUTOMÁTICO DE DESCUENTO DE MATERIALES E INVENTARIO DIARIO
+// =========================================================================
+var dailyStock = { drop: 1000, conn: 20, tens: 20, ros: 10, patch: 10 };
+var lastDailySummaryText = "";
+
+function loadInitialStock() {
+  try {
+    var s = JSON.parse(localStorage.getItem('fiberhelp_daily_stock') || 'null');
+    if (s) dailyStock = s;
+  } catch (e) {}
+  if (document.getElementById('stkDrop')) {
+    document.getElementById('stkDrop').value = dailyStock.drop;
+    document.getElementById('stkConn').value = dailyStock.conn;
+    document.getElementById('stkTens').value = dailyStock.tens;
+    document.getElementById('stkRos').value = dailyStock.ros;
+    document.getElementById('stkPatch').value = dailyStock.patch;
+  }
+}
+
+saveInitialStock = function() {
+  dailyStock = {
+    drop: parseFloat(document.getElementById('stkDrop').value) || 0,
+    conn: parseInt(document.getElementById('stkConn').value) || 0,
+    tens: parseInt(document.getElementById('stkTens').value) || 0,
+    ros: parseInt(document.getElementById('stkRos').value) || 0,
+    patch: parseInt(document.getElementById('stkPatch').value) || 0
+  };
+  localStorage.setItem('fiberhelp_daily_stock', JSON.stringify(dailyStock));
+  calculateDailyMaterials();
+  alert("✓ Stock inicial guardado.");
+};
+
+function calculateDailyMaterials() {
+  var logsCard = document.querySelector('#view-logs .card');
+  if (!logsCard) return;
+
+  var box = document.getElementById('dailyMaterialsBox');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'dailyMaterialsBox';
+    box.className = 'result-box';
+    box.style.marginTop = '10px';
+    logsCard.appendChild(box);
+  }
+
+  loadInitialStock();
+  var todayStr = new Date().toLocaleDateString();
+  var used = { dropM: 0, conn: 0, tens: 0, ros: 0, patch: 0, orders: 0 };
+
+  function ext(txt, regex) {
+    var m = txt.match(regex);
+    return m && m.at(1) ? (parseFloat(m.at(1)) || 0) : 0;
+  }
+
+  appLogs.forEach(function(item) {
+    var itemDate = (item.date || "").split(",").at(0).trim();
+    if (itemDate === todayStr && (item.type === "INSTALACIÓN FTTH" || item.type === "REPORTE DE FALLA")) {
+      used.orders += 1;
+      var d = item.details || "";
+      used.dropM += ext(d, /(\d+(?:\.\d+)?)\s*m\s*Drop/i);
+      used.conn += ext(d, /(\d+)\s*Conectores/i);
+      used.tens += ext(d, /(\d+)\s*Tensores/i);
+      used.ros += ext(d, /(\d+)\s*Roseta/i);
+    }
+  });
+
+  var remDrop = Math.max(0, dailyStock.drop - used.dropM);
+  var remConn = Math.max(0, dailyStock.conn - used.conn);
+  var remTens = Math.max(0, dailyStock.tens - used.tens);
+  var remRos = Math.max(0, dailyStock.ros - used.ros);
+
+  box.innerHTML =
+    '<div style="font-weight:bold; color:#f59e0b; margin-bottom:6px;">📦 Balance Automático Hoy (' + used.orders + ' órdenes):</div>' +
+    '<table style="width:100%; border-collapse:collapse; font-size:0.8rem;">' +
+      '<tr style="border-bottom:1px solid #334155; color:#06b6d4;"><th style="text-align:left; padding:4px;">Material</th><th>Recibido</th><th>Usado</th><th>Queda</th></tr>' +
+      '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px;">Cable Drop</td><td style="text-align:center;">' + dailyStock.drop + 'm</td><td style="text-align:center; color:#f97316;">-' + used.dropM + 'm</td><td style="text-align:center; color:#10b981; font-weight:bold;">' + remDrop + 'm</td></tr>' +
+      '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px;">Conectores</td><td style="text-align:center;">' + dailyStock.conn + '</td><td style="text-align:center; color:#f97316;">-' + used.conn + '</td><td style="text-align:center; color:#10b981; font-weight:bold;">' + remConn + '</td></tr>' +
+      '<tr style="border-bottom:1px solid #1e293b;"><td style="padding:4px;">Tensores</td><td style="text-align:center;">' + dailyStock.tens + '</td><td style="text-align:center; color:#f97316;">-' + used.tens + '</td><td style="text-align:center; color:#10b981; font-weight:bold;">' + remTens + '</td></tr>' +
+      '<tr><td style="padding:4px;">Rosetas</td><td style="text-align:center;">' + dailyStock.ros + '</td><td style="text-align:center; color:#f97316;">-' + used.ros + '</td><td style="text-align:center; color:#10b981; font-weight:bold;">' + remRos + '</td></tr>' +
+    '</table>' +
+    '<button type="button" class="btn btn-whatsapp" style="margin-top:10px; padding:8px; font-size:0.8rem;" onclick="shareDailyBalanceWhatsApp()">📲 Enviar Cierre de Materiales por WhatsApp</button>';
+
+  lastDailySummaryText =
+    "📦 *CIERRE MATERIALES FIBERHELP (" + todayStr + ")*\n" +
+    "• Órdenes ejecutadas: *" + used.orders + "*\n" +
+    "• Cable Drop: Usado *" + used.dropM + " m* | Queda *" + remDrop + " m*\n" +
+    "• Conectores SC/APC: Usados *" + used.conn + "* | Quedan *" + remConn + "*\n" +
+    "• Tensores/Herrajes: Usados *" + used.tens + "* | Quedan *" + remTens + "*\n" +
+    "• Rosetas Ópticas: Usadas *" + used.ros + "* | Quedan *" + remRos + "*";
+}
+
+function shareDailyBalanceWhatsApp() {
+  if (!lastDailySummaryText) return;
+  window.open("https://whatsapp.com" + encodeURIComponent(lastDailySummaryText), "_blank");
+}
+
+// Conectar el cálculo automático cada vez que se abre la Bitácora
+var prevRenderLogs = renderGlobalLogs;
+renderGlobalLogs = function() {
+  calculateDailyMaterials();
+  prevRenderLogs();
+};
+
+loadInitialStock();
+calculateDailyMaterials();
